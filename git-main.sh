@@ -78,10 +78,6 @@ case "$CMD" in
                 check_workspace_before_direct_action
             fi
             powershell -Command "Write-Host '[git checkout $@ ausgeführt]' -ForegroundColor Cyan"
-<<<<<<< HEAD
-            # Schaltet alle nativen Ausgaben stumm (> /dev/null)
-=======
->>>>>>> test
             git checkout --quiet "$@" > /dev/null 2>&1
             print_status_header
             git branch
@@ -93,18 +89,10 @@ case "$CMD" in
         else
             if [[ "$1" =~ ^- ]]; then
                 powershell -Command "Write-Host '[git switch $@ ausgeführt]' -ForegroundColor Cyan"
-<<<<<<< HEAD
-                # Schaltet alle nativen Ausgaben stumm (> /dev/null)
-=======
->>>>>>> test
                 git switch --quiet "$@" > /dev/null 2>&1
             else
                 check_workspace_before_direct_action
                 powershell -Command "Write-Host '[git switch $@ ausgeführt]' -ForegroundColor Cyan"
-<<<<<<< HEAD
-                # Schaltet alle nativen Ausgaben stumm (> /dev/null)
-=======
->>>>>>> test
                 git switch --quiet "$@" > /dev/null 2>&1
             fi
             print_status_header
@@ -112,13 +100,7 @@ case "$CMD" in
         fi
         ;;
     "me")
-        if [ -z "$1" ]; then
-            bash "$CENTRAL_SCRIPT_DIR/git-merge-branch.sh"
-        else
-            powershell -Command "Write-Host '[git merge $@ ausgeführt]' -ForegroundColor Cyan"
-            git merge "$@"
-            bash "$CENTRAL_SCRIPT_DIR/git-main.sh" br
-        fi
+        bash "$CENTRAL_SCRIPT_DIR/git-merge-branch.sh" "$@"
         ;;
     "st")
         if [ -z "$1" ]; then
@@ -139,7 +121,6 @@ case "$CMD" in
         fi
         ;;
     "amend")
-        # KORREKTUR: Ermöglicht die interaktive Texteingabe im Terminal-Editor zum Umbenennen
         if [ -z "$1" ]; then
             powershell -Command "Write-Host '[git commit --amend ausgeführt]' -ForegroundColor Cyan"
             git commit --amend
