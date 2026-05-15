@@ -18,7 +18,7 @@ fi
 echo "Zu welchem Branch möchten Sie wechseln?"
 for i in "${!BRANCHES[@]}"; do
     BR_NAME="${BRANCHES[$i]}"
-    # Aktuellen Branch einheitlich in Magenta anzeigen
+    # FEHLER BEHOBEN: Erzwingt Magenta über PowerShell für den exakten Match des aktuellen Branches
     if [ "$BR_NAME" = "$(git branch --show-current)" ]; then
         powershell -Command "Write-Host \"$((i+1))) $BR_NAME (aktueller Branch)\" -ForegroundColor Magenta"
     else
@@ -30,7 +30,6 @@ powershell -Command "Write-Host \"$((TOTAL_BRANCHES+1))) Abbrechen\" -Foreground
 
 read -p "Auswahl (1-$(($TOTAL_BRANCHES+1))): " OPT
 
-# FEHLER 4 BEHOBEN: Prüft strikt, ob die Eingabe NUR eine gültige Zahl im Menübereich ist
 if [[ ! "$OPT" =~ ^[0-9]+$ ]] || [ "$OPT" -eq "$((TOTAL_BRANCHES+1))" ]; then
     powershell -Command "Write-Host 'Abgebrochen.' -ForegroundColor Cyan"
     exit 0
@@ -41,7 +40,6 @@ fi
 
 TARGET_BR="${BRANCHES[$((OPT-1))]}"
 
-# INTELLIGENTE KONTROLLE MIT OPTIONEN 1, 2, 3
 if [ -n "$(git status --porcelain)" ]; then
     echo ""
     powershell -Command "Write-Host 'WARNUNG: Sie haben ungesicherte Änderungen im Workspace!' -ForegroundColor Red"
@@ -63,8 +61,5 @@ if [ -n "$(git status --porcelain)" ]; then
     fi
 fi
 
-# Wechsel ausführen
 git switch "$TARGET_BR"
-
-# AUTOMATISCHE FOLGEBEFEHLE (OHNE LEERE ZEILEN)
 bash "$CENTRAL_SCRIPT_DIR/git-main.sh" st
