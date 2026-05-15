@@ -14,32 +14,47 @@ CURRENT_BR=$(git branch --show-current)
 mapfile -t DEL_BRANCHES < <(git branch --format='%(refname:short)' | grep -v "^${CURRENT_BR}$")
 TOTAL_DEL_BRANCHES=${#DEL_BRANCHES[@]}
 
-if [ $TOTAL_DEL_BRANCHES -eq 0 ]; then
-    powershell -Command "Write-Host 'Keine anderen Branches zum Löschen vorhanden.' -ForegroundColor Red"
+# FEHLER 1 BEHOBEN: Wir holen ALLE lokalen Branches für die Anzeige, damit wir den aktuellen Branch farbig markieren können
+mapfile -t ALL_BRANCHES < <(git branch --format='%(refname:short)')
+TOTAL_ALL_BRANCHES=${#ALL_BRANCHES[@]}
+
+if [ $TOTAL_ALL_BRANCHES -eq 0 ]; then
+    powershell -Command "Write-Host 'Keine Branches zum Löschen vorhanden.' -ForegroundColor Red"
     exit 0
 fi
 
 echo "Welchen Branch möchten Sie löschen?"
-for i in "${!DEL_BRANCHES[@]}"; do
-    echo "$((i+1))) ${DEL_BRANCHES[$i]}"
+for i in "${!ALL_BRANCHES[@]}"; do
+    BR_NAME="${ALL_BRANCHES[$i]}"
+    # FEHLER 1 BEHOBEN: Zeigt den aktuellen Branch in Magenta mit Hinweistext an
+    if [ "$BR_NAME" = "$CURRENT_BR" ]; then
+        powershell -Command "Write-Host \"$((i+1))) $BR_NAME (aktueller Branch)\" -ForegroundColor Magenta"
+    else
+        echo "$((i+1))) $BR_NAME"
+    fi
 done
-powershell -Command "Write-Host \"$((TOTAL_DEL_BRANCHES+1))) Abbrechen\" -ForegroundColor Red"
+powershell -Command "Write-Host \"$((TOTAL_ALL_BRANCHES+1))) Abbrechen\" -ForegroundColor Red"
 
-# Eingabe abfragen und strikt auf gültigen Zahlenbereich prüfen
-read -p "Auswahl (1-$(($TOTAL_DEL_BRANCHES+1))): " DEL_OPT
+# Eingabe abfragen
+read -p "Auswahl (1-$(($TOTAL_ALL_BRANCHES+1))): " DEL_OPT
 
-if [[ ! "$DEL_OPT" =~ ^([1-9]|[1-9][0-9])$ ]] || [ "$DEL_OPT" -lt 1 ] || [ "$DEL_OPT" -gt "$((TOTAL_DEL_BRANCHES+1))" ]; then
+# FEHLER 4 BEHOBEN: Prüft strikt, ob die Eingabe NUR eine gültige Zahl im Menübereich ist
+if [[ ! "$DEL_OPT" =~ ^[0-9]+$ ]] || [ "$DEL_OPT" -eq "$((TOTAL_ALL_BRANCHES+1))" ]; then
+    powershell -Command "Write-Host 'Abgebrochen.' -ForegroundColor Cyan"
+    exit 0
+elif [ "$DEL_OPT" -lt 1 ] || [ "$DEL_OPT" -gt "$TOTAL_ALL_BRANCHES" ]; then
     powershell -Command "Write-Host 'Ungültige Auswahl. Abgebrochen.' -ForegroundColor Red"
     exit 1
 fi
 
-if [ "$DEL_OPT" -eq "$((TOTAL_DEL_BRANCHES+1))" ]; then
-    powershell -Command "Write-Host 'Abgebrochen.' -ForegroundColor Cyan"
-    exit 0
-fi
-
-TARGET_DEL_BR="${DEL_BRANCHES[$((DEL_OPT-1))]}"
+TARGET_DEL_BR="${ALL_BRANCHES[$((DEL_OPT-1))]}"
 echo ""
+
+# Sicherheitsabfrage: Verhindert das direkte Löschen des aktiven Branches über das Menü
+if [ "$TARGET_DEL_BR" = "$CURRENT_BR" ]; then
+    powershell -Command "Write-Host 'Fehler: Sie können den aktuell aktiven Branch nicht löschen!' -ForegroundColor Red"
+    exit 1
+fi
 
 # Sicherheitsabfrage vor dem Löschen
 powershell -Command "Write-Host 'WARNUNG: Sie sind im Begriff den Branch [' -NoNewline; Write-Host '$TARGET_DEL_BR' -ForegroundColor green -NoNewline; Write-Host '] unwiderruflich zu löschen!'"
@@ -59,4 +74,4 @@ else
 fi
 
 # Automatische Anzeige der aktualisierten Liste am Ende
-git branch --color
+git branch

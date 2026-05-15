@@ -32,7 +32,8 @@ powershell -Command "Write-Host \"$((TOTAL_BRANCHES+1))) Abbrechen\" -Foreground
 # Eingabe abfragen
 read -p "Auswahl (1-$(($TOTAL_BRANCHES+1))): " OPT
 
-if [ -z "$OPT" ] || [ "$OPT" -eq "$((TOTAL_BRANCHES+1))" ]; then
+# FEHLER 4 BEHOBEN: Prüft strikt, ob die Eingabe NUR eine gültige Zahl im Menübereich ist
+if [[ ! "$OPT" =~ ^[0-9]+$ ]] || [ "$OPT" -eq "$((TOTAL_BRANCHES+1))" ]; then
     powershell -Command "Write-Host 'Abgebrochen.' -ForegroundColor Cyan"
     exit 0
 elif [ "$OPT" -lt 1 ] || [ "$OPT" -gt "$TOTAL_BRANCHES" ]; then
@@ -69,4 +70,3 @@ git checkout "$TARGET_BR"
 
 # AUTOMATISCHE FOLGEBEFEHLE (OHNE LEERE ZEILEN)
 bash "$CENTRAL_SCRIPT_DIR/git-main.sh" st
-git branch --color

@@ -32,16 +32,16 @@ powershell -Command "Write-Host \"$((TOTAL_BRANCHES+1))) Abbrechen\" -Foreground
 # Eingabe der Option
 read -p "Auswahl (1-$(($TOTAL_BRANCHES+1))): " OPT
 
-# Prüfen auf Abbrechen oder leere Eingabe
-if [ -z "$OPT" ] || [ "$OPT" -eq "$((TOTAL_BRANCHES+1))" ]; then
+# FEHLER 4 BEHOBEN: Prüft strikt, ob die Eingabe NUR eine gültige Zahl im Menübereich ist
+if [[ ! "$OPT" =~ ^[0-9]+$ ]] || [ "$OPT" -eq "$((TOTAL_BRANCHES+1))" ]; then
     powershell -Command "Write-Host 'Abgebrochen.' -ForegroundColor Cyan"
     bash "$CENTRAL_SCRIPT_DIR/git-main.sh" st
-    git branch --color
+    git branch
     exit 0
 elif [ "$OPT" -lt 1 ] || [ "$OPT" -gt "$TOTAL_BRANCHES" ]; then
     powershell -Command "Write-Host 'Ungültige Auswahl. Abgebrochen.' -ForegroundColor Red"
     bash "$CENTRAL_SCRIPT_DIR/git-main.sh" st
-    git branch --color
+    git branch
     exit 1
 fi
 
@@ -59,9 +59,9 @@ if [ -n "$NEW_BR" ] && [ "$NEW_BR" != "$TARGET_BR" ]; then
     git branch -m "$TARGET_BR" "$NEW_BR"
     powershell -Command "Write-Host 'Branch erfolgreich umbenannt' -ForegroundColor Magenta"
     bash "$CENTRAL_SCRIPT_DIR/git-main.sh" st
-    git branch --color
+    git branch
 else
     powershell -Command "Write-Host 'Abgebrochen. Name nicht verändert.' -ForegroundColor Cyan"
     bash "$CENTRAL_SCRIPT_DIR/git-main.sh" st
-    git branch --color
+    git branch
 fi

@@ -31,14 +31,13 @@ powershell -Command "Write-Host \"$((TOTAL_BRANCHES+1))) Abbrechen\" -Foreground
 # Identifikationsprüfung und strikte Nummernsperre
 read -p "Auswahl (1-$(($TOTAL_BRANCHES+1))): " OPT
 
-if [[ ! "$OPT" =~ ^([1-9]|[1-9][0-9])$ ]] || [ "$OPT" -lt 1 ] || [ "$OPT" -gt "$((TOTAL_BRANCHES+1))" ]; then
-    powershell -Command "Write-Host 'Ungültige Auswahl. Abgebrochen.' -ForegroundColor Red"
-    exit 1
-fi
-
-if [ "$OPT" -eq "$((TOTAL_BRANCHES+1))" ]; then
+# FEHLER 4 BEHOBEN: Prüft strikt, ob die Eingabe NUR eine gültige Zahl im Menübereich ist
+if [[ ! "$OPT" =~ ^[0-9]+$ ]] || [ "$OPT" -eq "$((TOTAL_BRANCHES+1))" ]; then
     powershell -Command "Write-Host 'Abgebrochen.' -ForegroundColor Cyan"
     exit 0
+elif [ "$OPT" -lt 1 ] || [ "$OPT" -gt "$TOTAL_BRANCHES" ]; then
+    powershell -Command "Write-Host 'Ungültige Auswahl. Abgebrochen.' -ForegroundColor Red"
+    exit 1
 fi
 
 TARGET_BR="${BRANCHES[$((OPT-1))]}"
