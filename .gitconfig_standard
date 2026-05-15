@@ -1,0 +1,16 @@
+[configversion]
+	active = STANDARD
+	filename = .gitconfig_standard
+
+[user]
+	name = Sebastian K
+	email = 277995419+sebkrue82-boop@users.noreply.github.com
+[init]
+	defaultBranch = main
+
+
+[alias]
+	# Interaktives Konfigurations-Menü
+	go-con = "!bash \"$USERPROFILE/git-script/git-switch.sh\""
+
+
