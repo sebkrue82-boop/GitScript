@@ -1,16 +1,9 @@
 #!/bin/bash
 
-# Lädt alle zentralen Pfade und Systemvariablen (inklusive VSCODE_BIN)
-if [ -f "$USERPROFILE/git-script/git-env.sh" ]; then
-    source "$USERPROFILE/git-script/git-env.sh"
-fi
-
-# Absicherung, falls das Skript ohne Git-Umgebung gestartet wurde
-if [ -z "$CENTRAL_SCRIPT_DIR" ]; then
-    CENTRAL_SCRIPT_DIR="$USERPROFILE/git-script"
-fi
-if [ -z "$VSCODE_BIN" ]; then
-    VSCODE_BIN="code"
+# Findet die git-env.sh dynamisch im selben Ordner wie dieses Skript
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
+if [ -f "$SCRIPT_DIR/git-env.sh" ]; then
+    source "$SCRIPT_DIR/git-env.sh"
 fi
 
 # Funktion zum physischen Öffnen der gewählten Datei(en) im Hintergrund
@@ -18,21 +11,21 @@ open_with_software() {
     local file="$1"
     if [ "$SOFT_OPT" = "1" ]; then
         if [ "$file" = "ALL" ]; then
-            notepad "$CENTRAL_SCRIPT_DIR/.gitconfig" & sleep 0.4
-            notepad "$CENTRAL_SCRIPT_DIR/git-main.sh" & sleep 0.4
-            notepad "$CENTRAL_SCRIPT_DIR/git-main2.sh" & sleep 0.4
-            notepad "$CENTRAL_SCRIPT_DIR/git-env.sh" & sleep 0.4
-            notepad "$CENTRAL_SCRIPT_DIR/git-alias-list.sh" & sleep 0.4
-            notepad "$CENTRAL_SCRIPT_DIR/git-switch.sh" & sleep 0.4
-            notepad "$CENTRAL_SCRIPT_DIR/git-checkout-branch.sh" & sleep 0.4
-            notepad "$CENTRAL_SCRIPT_DIR/git-switch-branch.sh" & sleep 0.4
-            notepad "$CENTRAL_SCRIPT_DIR/git-delete-branch.sh" & sleep 0.4
-            notepad "$CENTRAL_SCRIPT_DIR/git-rename-branch.sh" & sleep 0.4
-            notepad "$CENTRAL_SCRIPT_DIR/git-detach-branch.sh" & sleep 0.4
-            notepad "$CENTRAL_SCRIPT_DIR/git-merge-branch.sh" & sleep 0.4
-            notepad "$CENTRAL_SCRIPT_DIR/git-open-all.sh" &
+            "$NOTEPAD_BIN" "$CENTRAL_SCRIPT_DIR/.gitconfig" & sleep 0.2
+            "$NOTEPAD_BIN" "$CENTRAL_SCRIPT_DIR/git-main.sh" & sleep 0.2
+            "$NOTEPAD_BIN" "$CENTRAL_SCRIPT_DIR/git-main2.sh" & sleep 0.2
+            "$NOTEPAD_BIN" "$CENTRAL_SCRIPT_DIR/git-env.sh" & sleep 0.2
+            "$NOTEPAD_BIN" "$CENTRAL_SCRIPT_DIR/git-alias-list.sh" & sleep 0.2
+            "$NOTEPAD_BIN" "$CENTRAL_SCRIPT_DIR/git-switch.sh" & sleep 0.2
+            "$NOTEPAD_BIN" "$CENTRAL_SCRIPT_DIR/git-checkout-branch.sh" & sleep 0.2
+            "$NOTEPAD_BIN" "$CENTRAL_SCRIPT_DIR/git-switch-branch.sh" & sleep 0.2
+            "$NOTEPAD_BIN" "$CENTRAL_SCRIPT_DIR/git-delete-branch.sh" & sleep 0.2
+            "$NOTEPAD_BIN" "$CENTRAL_SCRIPT_DIR/git-rename-branch.sh" & sleep 0.2
+            "$NOTEPAD_BIN" "$CENTRAL_SCRIPT_DIR/git-detach-branch.sh" & sleep 0.2
+            "$NOTEPAD_BIN" "$CENTRAL_SCRIPT_DIR/git-merge-branch.sh" & sleep 0.2
+            "$NOTEPAD_BIN" "$CENTRAL_SCRIPT_DIR/git-open-all.sh" &
         else
-            notepad "$file" &
+            "$NOTEPAD_BIN" "$file" &
         fi
     elif [ "$SOFT_OPT" = "2" ]; then
         if [ "$file" = "ALL" ]; then
@@ -94,10 +87,9 @@ while true; do
     printf "  15) %-25s %s\n" "[SOFTWARE WECHSELN]" "(Zurück zur Software-Auswahl)"
     powershell -Command "Write-Host '  16) Abbrechen' -ForegroundColor Red"
 
-    # EINMALIGES TEXT-LAYOUT VOR DEM SCHLEIFENSTART
     echo ""
 
-    # INNERE SCHLEIFE: Endlosschleife für die Dateiauswahl
+    # INNERE SCHLEIFE: Dateiauswahl
     while true; do
         read -p "Auswahl (1-16): " FILE_OPT
 
@@ -140,6 +132,6 @@ while true; do
             exit 0
         fi
         
-        sleep 0.2
+        sleep 0.1
     done
 done

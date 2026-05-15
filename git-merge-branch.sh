@@ -1,16 +1,9 @@
 #!/bin/bash
 
-# Lädt alle zentralen Pfade und Systemvariablen (inklusive VSCODE_BIN) aus der globalen git-env.sh
-if [ -f "$USERPROFILE/git-script/git-env.sh" ]; then
-    source "$USERPROFILE/git-script/git-env.sh"
-fi
-
-# Absicherung, falls das Skript ohne Git-Umgebung oder Direktstart aufgerufen wurde
-if [ -z "$CENTRAL_SCRIPT_DIR" ]; then
-    CENTRAL_SCRIPT_DIR="$USERPROFILE/git-script"
-fi
-if [ -z "$VSCODE_BIN" ]; then
-    VSCODE_BIN="code"
+# Findet die git-env.sh dynamisch im selben Ordner wie dieses Skript
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
+if [ -f "$SCRIPT_DIR/git-env.sh" ]; then
+    source "$SCRIPT_DIR/git-env.sh"
 fi
 
 # CYAN-VORAB-MELDUNG
@@ -61,9 +54,10 @@ echo "$MERGE_OUT"
 if echo "$MERGE_OUT" | grep -q "CONFLICT"; then
     echo ""
     
-    # NATIVE POWERSHELL-SCHLEIFE (Lädt VSCODE_BIN dynamisch ohne Hardcoding)
+    # NATIVE POWERSHELL-SCHLEIFE (Inklusive Übergabe von NOTEPAD_BIN und VSCODE_BIN)
     powershell -Command "
     \$code = \"$VSCODE_BIN\"
+    \$notepad = \"$NOTEPAD_BIN\"
     
     \$files = (git diff --name-only --diff-filter=U)
     if (\$files.Count -eq 0) { break }
@@ -95,7 +89,7 @@ if echo "$MERGE_OUT" | grep -q "CONFLICT"; then
 
         switch (\$soft) {
             '1' {
-                foreach (\$f in \$currentFiles) { Start-Process notepad.exe -ArgumentList \$f }
+                foreach (\$f in \$currentFiles) { Start-Process \$notepad -ArgumentList \$f }
             }
             '2' {
                 Start-Process \$code -ArgumentList \"-r\", (\$currentFiles -join ' ')
@@ -109,4 +103,4 @@ if echo "$MERGE_OUT" | grep -q "CONFLICT"; then
 fi
 
 # AUTOMATISCHER FOLGEBEFEHL
-git br
+bash "$CENTRAL_SCRIPT_DIR/git-main.sh" br

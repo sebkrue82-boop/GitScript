@@ -1,5 +1,11 @@
 #!/bin/bash
 
+# Findet die git-env.sh dynamisch im selben Ordner wie dieses Skript
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
+if [ -f "$SCRIPT_DIR/git-env.sh" ]; then
+    source "$SCRIPT_DIR/git-env.sh"
+fi
+
 # Alle lokalen Branches in ein Array einlesen
 mapfile -t BRANCHES < <(git branch --format='%(refname:short)')
 TOTAL_BRANCHES=${#BRANCHES[@]}
@@ -50,7 +56,7 @@ if [ -n "$(git status --porcelain)" ]; then
         echo "Wechsle trotz Änderungen..."
     elif [ "$STATUS_OPT" = "2" ]; then
         echo ""
-        git st
+        bash "$CENTRAL_SCRIPT_DIR/git-main.sh" st
         exit 0
     else
         powershell -Command "Write-Host 'Wechsel abgebrochen. Änderungen nicht gesichert.' -ForegroundColor Cyan"
@@ -62,5 +68,5 @@ fi
 git checkout "$TARGET_BR"
 
 # AUTOMATISCHE FOLGEBEFEHLE (OHNE LEERE ZEILEN)
-git st
-git br
+bash "$CENTRAL_SCRIPT_DIR/git-main.sh" st
+git branch --color

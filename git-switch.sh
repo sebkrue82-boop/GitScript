@@ -1,20 +1,20 @@
 #!/bin/bash
 
-# Lädt den zentralen Ordnerpfad aus der globalen git-env.sh Datei
-source "$USERPROFILE/git-script/git-env.sh"
+# Findet die git-env.sh dynamisch im selben Ordner wie dieses Skript
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
+if [ -f "$SCRIPT_DIR/git-env.sh" ]; then
+    source "$SCRIPT_DIR/git-env.sh"
+fi
 
 # Variablen aus der aktuellen Git-Konfiguration auslesen
 V=$(git config --global configversion.active)
-F=$(git config --global configversion.filename)
 
-# Aktuellen Status farbig anzeigen
 if [ "$V" = "PERFORMANCE" ]; then
-    powershell -Command "Write-Host 'Aktuell geladen: [PERFORMANCE] (Datei: git-script/.gitconfig_perf)' -ForegroundColor Green"
+    powershell -Command "Write-Host 'Aktuell geladen: [PERFORMANCE]' -ForegroundColor Green"
 else
-    powershell -Command "Write-Host 'Aktuell geladen: [STANDARD] (Datei: git-script/.gitconfig_standard)' -ForegroundColor Yellow"
+    powershell -Command "Write-Host 'Aktuell geladen: [STANDARD]' -ForegroundColor Yellow"
 fi
 
-# Menü anzeigen
 echo "Wähle eine Option:"
 echo "1) Standard-Konfiguration laden"
 echo "2) Performance-Konfiguration laden"
@@ -26,26 +26,30 @@ if [ "$OPT" = "1" ]; then
     if [ "$V" = "STANDARD" ]; then
         powershell -Command "Write-Host 'STANDARD ist bereits aktiv. Keine Aktion nötig.' -ForegroundColor Yellow"
     else
-        # Werte sichern, umschalten und Windows-CRLF-Format erzwingen
+        # Profile unter Verwendung der zentralen Variable kopieren
         cp ~/.gitconfig "$CENTRAL_SCRIPT_DIR/.gitconfig_perf"
         sed -i 's/\r$//; s/$/\r/' "$CENTRAL_SCRIPT_DIR/.gitconfig_perf"
         
         cp "$CENTRAL_SCRIPT_DIR/.gitconfig_standard" ~/.gitconfig
         sed -i 's/\r$//; s/$/\r/' ~/.gitconfig
         
+        # Setzt die globale Brücken-Variable für die neue Konfiguration neu
+        git config --global export.scriptdir "$CENTRAL_SCRIPT_DIR"
         powershell -Command "Write-Host '-> Werte in git-script/.gitconfig_perf gesichert & gewechselt zu [STANDARD] (Format: CRLF)' -ForegroundColor Yellow"
     fi
 elif [ "$OPT" = "2" ]; then
     if [ "$V" = "PERFORMANCE" ]; then
         powershell -Command "Write-Host 'PERFORMANCE ist bereits aktiv. Keine Aktion nötig.' -ForegroundColor Green"
     else
-        # Werte sichern, umschalten und Windows-CRLF-Format erzwingen
+        # Profile unter Verwendung der zentralen Variable kopieren
         cp ~/.gitconfig "$CENTRAL_SCRIPT_DIR/.gitconfig_standard"
         sed -i 's/\r$//; s/$/\r/' "$CENTRAL_SCRIPT_DIR/.gitconfig_standard"
         
         cp "$CENTRAL_SCRIPT_DIR/.gitconfig_perf" ~/.gitconfig
         sed -i 's/\r$//; s/$/\r/' ~/.gitconfig
         
+        # Setzt die globale Brücken-Variable für die neue Konfiguration neu
+        git config --global export.scriptdir "$CENTRAL_SCRIPT_DIR"
         powershell -Command "Write-Host '-> Werte in git-script/.gitconfig_standard gesichert & gewechselt zu [PERFORMANCE] (Format: CRLF)' -ForegroundColor Green"
     fi
 elif [ "$OPT" = "3" ]; then

@@ -1,5 +1,11 @@
 #!/bin/bash
 
+# Findet die git-env.sh dynamisch im selben Ordner wie dieses Skript
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
+if [ -f "$SCRIPT_DIR/git-env.sh" ]; then
+    source "$SCRIPT_DIR/git-env.sh"
+fi
+
 # Alle lokalen Branches in ein Array einlesen
 mapfile -t BRANCHES < <(git branch --format='%(refname:short)')
 TOTAL_BRANCHES=${#BRANCHES[@]}
@@ -29,13 +35,13 @@ read -p "Auswahl (1-$(($TOTAL_BRANCHES+1))): " OPT
 # Prüfen auf Abbrechen oder leere Eingabe
 if [ -z "$OPT" ] || [ "$OPT" -eq "$((TOTAL_BRANCHES+1))" ]; then
     powershell -Command "Write-Host 'Abgebrochen.' -ForegroundColor Cyan"
-    git st
-    git br
+    bash "$CENTRAL_SCRIPT_DIR/git-main.sh" st
+    git branch --color
     exit 0
 elif [ "$OPT" -lt 1 ] || [ "$OPT" -gt "$TOTAL_BRANCHES" ]; then
     powershell -Command "Write-Host 'Ungültige Auswahl. Abgebrochen.' -ForegroundColor Red"
-    git st
-    git br
+    bash "$CENTRAL_SCRIPT_DIR/git-main.sh" st
+    git branch --color
     exit 1
 fi
 
@@ -52,10 +58,10 @@ read -e -i "$TARGET_BR" -p "Branch-Name ändern: " NEW_BR
 if [ -n "$NEW_BR" ] && [ "$NEW_BR" != "$TARGET_BR" ]; then
     git branch -m "$TARGET_BR" "$NEW_BR"
     powershell -Command "Write-Host 'Branch erfolgreich umbenannt' -ForegroundColor Magenta"
-    git st
-    git br
+    bash "$CENTRAL_SCRIPT_DIR/git-main.sh" st
+    git branch --color
 else
     powershell -Command "Write-Host 'Abgebrochen. Name nicht verändert.' -ForegroundColor Cyan"
-    git st
-    git br
+    bash "$CENTRAL_SCRIPT_DIR/git-main.sh" st
+    git branch --color
 fi

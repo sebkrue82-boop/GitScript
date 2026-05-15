@@ -1,13 +1,9 @@
 #!/bin/bash
 
-# Lädt alle zentralen Pfade und Systemvariablen aus der globalen git-env.sh
-if [ -f "$USERPROFILE/git-script/git-env.sh" ]; then
-    source "$USERPROFILE/git-script/git-env.sh"
-fi
-
-# Fallback für die Variable, falls ohne Git gestartet
-if [ -z "$CENTRAL_SCRIPT_DIR" ]; then
-    CENTRAL_SCRIPT_DIR="$USERPROFILE/git-script"
+# Findet die git-env.sh dynamisch im selben Ordner wie dieses Skript
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
+if [ -f "$SCRIPT_DIR/git-env.sh" ]; then
+    source "$SCRIPT_DIR/git-env.sh"
 fi
 
 DELETE_FLAG="${1:- -d}"
@@ -61,5 +57,5 @@ else
     powershell -Command "Write-Host 'Löschvorgang abgebrochen.' -ForegroundColor Cyan"
 fi
 
-# Zeigt am Ende automatisch die aktualisierte Liste über deinen farbigen Alias an
-git br
+# Zeigt am Ende automatisch die aktualisierte Liste über das zentrale Hauptskript an
+bash "$CENTRAL_SCRIPT_DIR/git-main.sh" br

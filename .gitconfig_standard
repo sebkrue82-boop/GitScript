@@ -4,13 +4,11 @@
 
 [user]
 	name = Sebastian K
-	email = 277995419+sebkrue82-boop@users.noreply.github.com
+	email = 277995419+sebkrue82-boop@://github.com
+
 [init]
 	defaultBranch = main
 
-
 [alias]
-	# Interaktives Konfigurations-Menü
-	go-con = "!bash \"$USERPROFILE/git-script/git-switch.sh\""
-
-
+	# KEIN HARDCODING: Holt sich den Pfad live aus der globalen Git-Konfiguration
+	go-con = "!f() { bash \"$(git config --global export.scriptdir)/git-switch.sh\"; }; f"

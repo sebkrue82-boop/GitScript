@@ -1,6 +1,10 @@
 #!/bin/bash
 
-# (Absolut pfadfrei - CENTRAL_SCRIPT_DIR kommt direkt aus der Git-Konsole)
+# Findet die git-env.sh dynamisch im selben Ordner wie dieses Skript
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
+if [ -f "$SCRIPT_DIR/git-env.sh" ]; then
+    source "$SCRIPT_DIR/git-env.sh"
+fi
 
 CMD="$1"
 shift
@@ -16,7 +20,7 @@ print_status_header() {
 case "$CMD" in
     "br")
         if [[ "$1" == "-d" || "$1" == "-D" ]]; then
-            # Reicht die Variable CENTRAL_SCRIPT_DIR sicher an das Löschskript weiter
+            # Nutzt die Variable aus git-env.sh statt eines festen Pfads
             bash "$CENTRAL_SCRIPT_DIR/git-delete-branch.sh" "$1"
         else
             if [ -z "$1" ]; then
@@ -43,5 +47,30 @@ case "$CMD" in
             fi
         fi
         ;;
-    # ... (restliche Cases wie ch, sw, st, cm bleiben gleich) ...
+    "ch")
+        bash "$CENTRAL_SCRIPT_DIR/git-checkout-branch.sh" "$@"
+        ;;
+    "sw")
+        bash "$CENTRAL_SCRIPT_DIR/git-switch-branch.sh" "$@"
+        ;;
+    "st")
+        print_status_header
+        git status
+        ;;
+    "cm")
+        powershell -Command "Write-Host '[git commit ausgeführt]' -ForegroundColor Cyan"
+        git commit "$@"
+        ;;
+    "amend")
+        powershell -Command "Write-Host '[git commit --amend ausgeführt]' -ForegroundColor Cyan"
+        git commit --amend "$@"
+        ;;
+    "BrCo")
+        print_status_header
+        ;;
+    "back")
+        powershell -Command "Write-Host '[git reset --soft HEAD~1 ausgeführt]' -ForegroundColor Cyan"
+        git reset --soft HEAD~1
+        bash "$CENTRAL_SCRIPT_DIR/git-main.sh" st
+        ;;
 esac

@@ -1,7 +1,10 @@
 #!/bin/bash
 
-# Lädt den zentralen Ordnerpfad aus der globalen git-env.sh Datei
-source "$USERPROFILE/git-script/git-env.sh"
+# Findet die git-env.sh dynamisch im selben Ordner wie dieses Skript
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
+if [ -f "$SCRIPT_DIR/git-env.sh" ]; then
+    source "$SCRIPT_DIR/git-env.sh"
+fi
 
 # Vorab-Aktion in Cyan ausgeben
 powershell -Command "Write-Host '[git log ausgeführt]' -ForegroundColor Cyan"

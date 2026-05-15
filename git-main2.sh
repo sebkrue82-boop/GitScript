@@ -1,6 +1,10 @@
 #!/bin/bash
 
-# (CENTRAL_SCRIPT_DIR wird jetzt vollautomatisch aus der Git-Umgebung geladen)
+# Findet die git-env.sh dynamisch im selben Ordner wie dieses Skript
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
+if [ -f "$SCRIPT_DIR/git-env.sh" ]; then
+    source "$SCRIPT_DIR/git-env.sh"
+fi
 
 CMD="$1"
 shift
