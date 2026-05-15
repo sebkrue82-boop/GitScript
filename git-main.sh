@@ -20,7 +20,7 @@ print_status_header() {
 case "$CMD" in
     "br")
         if [[ "$1" == "-d" || "$1" == "-D" ]]; then
-            # Nutzt die Variable aus git-env.sh statt eines festen Pfads
+            # Variable CENTRAL_SCRIPT_DIR kommt sauber aus git-env.sh
             bash "$CENTRAL_SCRIPT_DIR/git-delete-branch.sh" "$1"
         else
             if [ -z "$1" ]; then
@@ -48,10 +48,24 @@ case "$CMD" in
         fi
         ;;
     "ch")
-        bash "$CENTRAL_SCRIPT_DIR/git-checkout-branch.sh" "$@"
+        if [ -z "$1" ]; then
+            bash "$CENTRAL_SCRIPT_DIR/git-checkout-branch.sh"
+        else
+            powershell -Command "Write-Host '[git checkout $@ ausgeführt]' -ForegroundColor Cyan"
+            git checkout "$@"
+            print_status_header
+            git branch --color
+        fi
         ;;
     "sw")
-        bash "$CENTRAL_SCRIPT_DIR/git-switch-branch.sh" "$@"
+        if [ -z "$1" ]; then
+            bash "$CENTRAL_SCRIPT_DIR/git-switch-branch.sh"
+        else
+            powershell -Command "Write-Host '[git switch $@ ausgeführt]' -ForegroundColor Cyan"
+            git switch "$@"
+            print_status_header
+            git branch --color
+        fi
         ;;
     "st")
         print_status_header
