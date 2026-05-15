@@ -42,29 +42,30 @@ check_workspace_before_direct_action() {
 
 case "$CMD" in
     "br")
-        if [[ "$1" == "-d" || "$1" == "-D" ]]; then
+        # INTELLIGENTE BR-WEICHE FÜR ALLE 4 FÄLLE
+        if [ -z "$1" ]; then
+            powershell -Command "Write-Host '[git branch ausgeführt]' -ForegroundColor Cyan"
+            git branch
+        elif [[ ("$1" == "-d" || "$1" == "-D") && -z "$2" ]]; then
             bash "$CENTRAL_SCRIPT_DIR/git-delete-branch.sh" "$1"
+        elif [[ ("$1" == "-d" || "$1" == "-D") && -n "$2" ]]; then
+            bash "$CENTRAL_SCRIPT_DIR/git-delete-branch.sh" "$1" "$2"
         else
-            if [ -z "$1" ]; then
-                powershell -Command "Write-Host '[git branch ausgeführt]' -ForegroundColor Cyan"
-                git branch
+            powershell -Command "Write-Host '[git branch $@ ausgeführt]' -ForegroundColor Cyan"
+            if [ "$1" = "-m" ] && [ -z "$2" ]; then
+                bash "$CENTRAL_SCRIPT_DIR/git-rename-branch.sh"
             else
-                powershell -Command "Write-Host '[git branch $@ ausgeführt]' -ForegroundColor Cyan"
-                if [ "$1" = "-m" ] && [ -z "$2" ]; then
-                    bash "$CENTRAL_SCRIPT_DIR/git-rename-branch.sh"
-                else
-                    OUT=$(git branch "$@" 2>&1)
-                    if [ "$1" = "-m" ] || [ "$2" = "-m" ]; then 
-                        powershell -Command "Write-Host 'Branch erfolgreich umbenannt' -ForegroundColor Magenta"
-                        echo ""; git branch
-                    elif [ "$1" = "-c" ] || [ "$1" = "-C" ] || [ "$2" = "-c" ] || [ "$2" = "-C" ]; then 
-                        powershell -Command "Write-Host 'Branch erfolgreich kopiert' -ForegroundColor Green"
-                        echo ""; git branch
-                    elif [[ ! "$1" =~ ^- ]]; then 
-                        git branch
-                    else 
-                        echo "$OUT"
-                    fi
+                OUT=$(git branch "$@" 2>&1)
+                if [ "$1" = "-m" ] || [ "$2" = "-m" ]; then 
+                    powershell -Command "Write-Host 'Branch erfolgreich umbenannt' -ForegroundColor Magenta"
+                    echo ""; git branch
+                elif [ "$1" = "-c" ] || [ "$1" = "-C" ] || [ "$2" = "-c" ] || [ "$2" = "-C" ]; then 
+                    powershell -Command "Write-Host 'Branch erfolgreich kopiert' -ForegroundColor Green"
+                    echo ""; git branch
+                elif [[ ! "$1" =~ ^- ]]; then 
+                    git branch
+                else 
+                    echo "$OUT"
                 fi
             fi
         fi
@@ -77,7 +78,8 @@ case "$CMD" in
                 check_workspace_before_direct_action
             fi
             powershell -Command "Write-Host '[git checkout $@ ausgeführt]' -ForegroundColor Cyan"
-            git checkout "$@"
+            # Schaltet alle nativen Ausgaben stumm (> /dev/null)
+            git checkout --quiet "$@" > /dev/null 2>&1
             print_status_header
             git branch
         fi
@@ -88,18 +90,26 @@ case "$CMD" in
         else
             if [[ "$1" =~ ^- ]]; then
                 powershell -Command "Write-Host '[git switch $@ ausgeführt]' -ForegroundColor Cyan"
-                git switch "$@"
+                # Schaltet alle nativen Ausgaben stumm (> /dev/null)
+                git switch --quiet "$@" > /dev/null 2>&1
             else
                 check_workspace_before_direct_action
                 powershell -Command "Write-Host '[git switch $@ ausgeführt]' -ForegroundColor Cyan"
-                git switch "$@"
+                # Schaltet alle nativen Ausgaben stumm (> /dev/null)
+                git switch --quiet "$@" > /dev/null 2>&1
             fi
             print_status_header
             git branch
         fi
         ;;
     "me")
-        bash "$CENTRAL_SCRIPT_DIR/git-merge-branch.sh" "$@"
+        if [ -z "$1" ]; then
+            bash "$CENTRAL_SCRIPT_DIR/git-merge-branch.sh"
+        else
+            powershell -Command "Write-Host '[git merge $@ ausgeführt]' -ForegroundColor Cyan"
+            git merge "$@"
+            bash "$CENTRAL_SCRIPT_DIR/git-main.sh" br
+        fi
         ;;
     "st")
         if [ -z "$1" ]; then
