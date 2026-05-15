@@ -78,7 +78,10 @@ case "$CMD" in
                 check_workspace_before_direct_action
             fi
             powershell -Command "Write-Host '[git checkout $@ ausgeführt]' -ForegroundColor Cyan"
+<<<<<<< HEAD
             # Schaltet alle nativen Ausgaben stumm (> /dev/null)
+=======
+>>>>>>> test
             git checkout --quiet "$@" > /dev/null 2>&1
             print_status_header
             git branch
@@ -90,12 +93,18 @@ case "$CMD" in
         else
             if [[ "$1" =~ ^- ]]; then
                 powershell -Command "Write-Host '[git switch $@ ausgeführt]' -ForegroundColor Cyan"
+<<<<<<< HEAD
                 # Schaltet alle nativen Ausgaben stumm (> /dev/null)
+=======
+>>>>>>> test
                 git switch --quiet "$@" > /dev/null 2>&1
             else
                 check_workspace_before_direct_action
                 powershell -Command "Write-Host '[git switch $@ ausgeführt]' -ForegroundColor Cyan"
+<<<<<<< HEAD
                 # Schaltet alle nativen Ausgaben stumm (> /dev/null)
+=======
+>>>>>>> test
                 git switch --quiet "$@" > /dev/null 2>&1
             fi
             print_status_header
@@ -121,12 +130,23 @@ case "$CMD" in
         git status "$@"
         ;;
     "cm")
-        powershell -Command "Write-Host '[git commit $@ ausgeführt]' -ForegroundColor Cyan"
-        git commit "$@"
+        if [ -z "$1" ]; then
+            powershell -Command "Write-Host '[git commit ausgeführt]' -ForegroundColor Cyan"
+            git commit
+        else
+            powershell -Command "Write-Host '[git commit $@ ausgeführt]' -ForegroundColor Cyan"
+            git commit "$@"
+        fi
         ;;
     "amend")
-        powershell -Command "Write-Host '[git commit --amend $@ ausgeführt]' -ForegroundColor Cyan"
-        git commit --amend "$@"
+        # KORREKTUR: Ermöglicht die interaktive Texteingabe im Terminal-Editor zum Umbenennen
+        if [ -z "$1" ]; then
+            powershell -Command "Write-Host '[git commit --amend ausgeführt]' -ForegroundColor Cyan"
+            git commit --amend
+        else
+            powershell -Command "Write-Host '[git commit --amend $@ ausgeführt]' -ForegroundColor Cyan"
+            git commit --amend "$@"
+        fi
         ;;
     "BrCo")
         print_status_header

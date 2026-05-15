@@ -60,7 +60,7 @@
 	# Zeigt ein detailliertes, farbiges Log an (akzeptiert Parameter z.B. git lg -8)
 	lg = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" lg \"$@\"; }; f"
 
-	# Zeigt ein formatiertes Log mit Baumstruktur an (akzeptiert Parameter z.B. git ls -8)
+	# Zeigt ein formariertes Log mit Baumstruktur an (akzeptiert Parameter z.B. git ls -8)
 	ls = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" ls \"$@\"; }; f"
 
 	# Zeigt ein einzeiliges Log an (akzeptiert Parameter z.B. git lo -8)
