@@ -77,10 +77,8 @@ case "$CMD" in
         git log --pretty=format:"%C(yellow)%h %C(green)%ad %Cred%d %Creset%s %Cblue [%cn]" --decorate --date=format:"%Y_%m_%d %H:%M" --graph "$@"
         ;;
     "lo")
+        # KORREKTUR: Der doppelte powershell-Aufruf für Commit und Datum wurde restlos entfernt
         bash "$CENTRAL_SCRIPT_DIR/git-main.sh" BrCo
-        c=$(git log -1 --pretty=format:%s 2>/dev/null)
-        d=$(git log -1 --format='%cd' --date=format:'%Y_%m_%d %H:%M:%S' 2>/dev/null)
-        powershell -Command "Write-Host 'Commit=[' -NoNewline; Write-Host '$c' -ForegroundColor Green -NoNewline; Write-Host \"]  $d\""
         git log --oneline "$@"
         ;;
     "gone")
