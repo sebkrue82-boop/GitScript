@@ -17,29 +17,51 @@ print_status_header() {
     powershell -Command "Write-Host 'Branch = [' -NoNewline; Write-Host '$b' -ForegroundColor Magenta -NoNewline; Write-Host '] ID=[' -NoNewline; Write-Host '$i' -ForegroundColor Yellow -NoNewline; Write-Host '] Commit=[' -NoNewline; Write-Host '$c' -ForegroundColor Green -NoNewline; Write-Host \"]  $d\""
 }
 
+# Zentrale Prüfungsfunktion für ungesicherte Änderungen bei Direktaufrufen
+check_workspace_before_direct_action() {
+    if [ -n "$(git status --porcelain)" ]; then
+        echo ""
+        powershell -Command "Write-Host 'WARNUNG: Sie haben ungesicherte Änderungen im Workspace!' -ForegroundColor Red"
+        echo "1) Ja (Trotzdem wechseln)"
+        echo "2) Status (Änderungen anzeigen)"
+        powershell -Command "Write-Host '3) Abbrechen' -ForegroundColor Red"
+        
+        read -p "Auswahl (1-3): " STATUS_OPT
+        
+        if [ "$STATUS_OPT" = "2" ]; then
+            echo ""
+            print_status_header
+            git status
+            exit 0
+        elif [ "$STATUS_OPT" = "3" ]; then
+            powershell -Command "Write-Host 'Wechsel abgebrochen. Änderungen nicht gesichert.' -ForegroundColor Cyan"
+            exit 0
+        fi
+    fi
+}
+
 case "$CMD" in
     "br")
         if [[ "$1" == "-d" || "$1" == "-D" ]]; then
-            # Variable CENTRAL_SCRIPT_DIR kommt sauber aus git-env.sh
             bash "$CENTRAL_SCRIPT_DIR/git-delete-branch.sh" "$1"
         else
             if [ -z "$1" ]; then
                 powershell -Command "Write-Host '[git branch ausgeführt]' -ForegroundColor Cyan"
-                git branch --color
+                git branch
             else
                 powershell -Command "Write-Host '[git branch $@ ausgeführt]' -ForegroundColor Cyan"
                 if [ "$1" = "-m" ] && [ -z "$2" ]; then
                     bash "$CENTRAL_SCRIPT_DIR/git-rename-branch.sh"
                 else
-                    OUT=$(git branch --color "$@" 2>&1)
+                    OUT=$(git branch "$@" 2>&1)
                     if [ "$1" = "-m" ] || [ "$2" = "-m" ]; then 
                         powershell -Command "Write-Host 'Branch erfolgreich umbenannt' -ForegroundColor Magenta"
-                        echo ""; git branch --color
+                        echo ""; git branch
                     elif [ "$1" = "-c" ] || [ "$1" = "-C" ] || [ "$2" = "-c" ] || [ "$2" = "-C" ]; then 
                         powershell -Command "Write-Host 'Branch erfolgreich kopiert' -ForegroundColor Green"
-                        echo ""; git branch --color
+                        echo ""; git branch
                     elif [[ ! "$1" =~ ^- ]]; then 
-                        git branch --color
+                        git branch
                     else 
                         echo "$OUT"
                     fi
@@ -51,32 +73,58 @@ case "$CMD" in
         if [ -z "$1" ]; then
             bash "$CENTRAL_SCRIPT_DIR/git-checkout-branch.sh"
         else
+            if [[ ! "$1" =~ ^- ]]; then
+                check_workspace_before_direct_action
+            fi
             powershell -Command "Write-Host '[git checkout $@ ausgeführt]' -ForegroundColor Cyan"
             git checkout "$@"
             print_status_header
-            git branch --color
+            git branch
         fi
         ;;
     "sw")
         if [ -z "$1" ]; then
             bash "$CENTRAL_SCRIPT_DIR/git-switch-branch.sh"
         else
-            powershell -Command "Write-Host '[git switch $@ ausgeführt]' -ForegroundColor Cyan"
-            git switch "$@"
+            if [[ "$1" =~ ^- ]]; then
+                powershell -Command "Write-Host '[git switch $@ ausgeführt]' -ForegroundColor Cyan"
+                git switch "$@"
+            else
+                check_workspace_before_direct_action
+                powershell -Command "Write-Host '[git switch $@ ausgeführt]' -ForegroundColor Cyan"
+                git switch "$@"
+            fi
             print_status_header
-            git branch --color
+            git branch
+        fi
+        ;;
+    "me")
+        # INTELLIGENTE PRÜFUNG FÜR DIREKT-MERGE ODER INTERAKTIVES MENÜ
+        if [ -z "$1" ]; then
+            # Keine Variable übergeben -> Öffne das interaktive Menü
+            bash "$CENTRAL_SCRIPT_DIR/git-merge-branch.sh"
+        else
+            # Variable existiert -> Führe Direkt-Merge mit allen übergebenen Flags aus
+            powershell -Command "Write-Host '[git merge $@ ausgeführt]' -ForegroundColor Cyan"
+            git merge "$@"
+            bash "$CENTRAL_SCRIPT_DIR/git-main.sh" br
         fi
         ;;
     "st")
+        if [ -z "$1" ]; then
+            powershell -Command "Write-Host '[git status ausgeführt]' -ForegroundColor Cyan"
+        else
+            powershell -Command "Write-Host '[git status $@ ausgeführt]' -ForegroundColor Cyan"
+        fi
         print_status_header
-        git status
+        git status "$@"
         ;;
     "cm")
-        powershell -Command "Write-Host '[git commit ausgeführt]' -ForegroundColor Cyan"
+        powershell -Command "Write-Host '[git commit $@ ausgeführt]' -ForegroundColor Cyan"
         git commit "$@"
         ;;
     "amend")
-        powershell -Command "Write-Host '[git commit --amend ausgeführt]' -ForegroundColor Cyan"
+        powershell -Command "Write-Host '[git commit --amend $@ ausgeführt]' -ForegroundColor Cyan"
         git commit --amend "$@"
         ;;
     "BrCo")
