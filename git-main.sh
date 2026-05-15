@@ -99,16 +99,7 @@ case "$CMD" in
         fi
         ;;
     "me")
-        # INTELLIGENTE PRÜFUNG FÜR DIREKT-MERGE ODER INTERAKTIVES MENÜ
-        if [ -z "$1" ]; then
-            # Keine Variable übergeben -> Öffne das interaktive Menü
-            bash "$CENTRAL_SCRIPT_DIR/git-merge-branch.sh"
-        else
-            # Variable existiert -> Führe Direkt-Merge mit allen übergebenen Flags aus
-            powershell -Command "Write-Host '[git merge $@ ausgeführt]' -ForegroundColor Cyan"
-            git merge "$@"
-            bash "$CENTRAL_SCRIPT_DIR/git-main.sh" br
-        fi
+        bash "$CENTRAL_SCRIPT_DIR/git-merge-branch.sh" "$@"
         ;;
     "st")
         if [ -z "$1" ]; then
