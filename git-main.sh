@@ -56,13 +56,33 @@ case "$CMD" in
         if [ -z "$1" ]; then
             bash "$CENTRAL_SCRIPT_DIR/git-checkout-branch.sh"
         else
-            if [[ ! "$1" =~ ^- ]]; then
-                # REPARIERT: Setzt die Variable vor der Abfrage auf leer zurück
-                FORCE_OPTION=""
-                check_workspace_before_direct_action
+            # 1. PRÜFUNG: Handelt es sich um einen Datei-Checkout aus einem Branch (enthält '--')?
+            if [[ "$*" =~ "--" ]]; then
+                # Extrahiert alles, was nach dem '--' steht (die Pfade)
+                PATH_PARTS="${*#*--}"
+                # Bereinigt führende/nachfolgende Leerzeichen
+                PATH_PARTS=$(echo "$PATH_PARTS" | xargs)
+
+                # Prüft, ob der Pfad existiert (egal ob konkrete Datei oder '.' für den aktuellen Ordner)
+                if [ -e "$PATH_PARTS" ] || [ "$PATH_PARTS" = "." ]; then
+                    powershell -Command "Write-Host 'WARNUNG: ' -ForegroundColor Red -NoNewline; Write-Host 'Sie sind im Begriff, lokale Dateien/Ordner durch den Stand aus dem Branch zu ÜBERSCHREIBEN!'"
+                    read -p "Möchten Sie die betroffenen lokalen Daten wirklich überschreiben? (j/n): " CONFIRM
+                    
+                    if [[ ! "$CONFIRM" =~ ^[jJ] ]]; then
+                        powershell -Command "Write-Host 'Vorgang abgebrochen.' -ForegroundColor Cyan"
+                        exit 0
+                    fi
+                fi
+            else
+                # 2. STANDARD-PRÜFUNG: Normaler Branch-Wechsel ohne Datei-Pfadangabe
+                if [[ ! "$1" =~ ^- ]]; then
+                    FORCE_OPTION=""
+                    check_workspace_before_direct_action
+                fi
             fi
+
+            # Ausführung des tatsächlichen Git-Befehls nach erfolgreicher Bestätigung
             powershell -Command "Write-Host '[git checkout $@ ausgeführt]' -ForegroundColor Cyan"
-            # REPARIERT: Übergibt die Force-Variable (-f) an Git, falls Option 1 gewählt wird
             git checkout $FORCE_OPTION --quiet "$@" > /dev/null 2>&1
             print_status_header
             git br
