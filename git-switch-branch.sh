@@ -30,36 +30,54 @@ powershell -Command "Write-Host \"$((TOTAL_BRANCHES+1))) Abbrechen\" -Foreground
 
 read -p "Auswahl (1-$(($TOTAL_BRANCHES+1))): " OPT
 
-if [[ ! "$OPT" =~ ^[0-9]+$ ]] || [ "$OPT" -eq "$((TOTAL_BRANCHES+1))" ]; then
+# 1. Schritt: Prüfen, ob die Eingabe KEINE Zahl ist. Wenn ja -> FEHLER (Rot)
+if [[ ! "$OPT" =~ ^[0-9]+$ ]]; then
+    powershell -Command "Write-Host 'Ungültige Auswahl. Abgebrochen.' -ForegroundColor Red"
+    bash "$CENTRAL_SCRIPT_DIR/git-main.sh" br
+    exit 1
+# 2. Schritt: Prüfen, ob es die reguläre Abbrechen-Nummer ist -> ABBRUCH (Cyan)
+elif [ "$OPT" -eq "$((TOTAL_BRANCHES+1))" ]; then
     powershell -Command "Write-Host 'Abgebrochen.' -ForegroundColor Cyan"
+    bash "$CENTRAL_SCRIPT_DIR/git-main.sh" br
     exit 0
+# 3. Schritt: Prüfen, ob die Zahl außerhalb der Branch-Liste liegt -> FEHLER (Rot)
 elif [ "$OPT" -lt 1 ] || [ "$OPT" -gt "$TOTAL_BRANCHES" ]; then
     powershell -Command "Write-Host 'Ungültige Auswahl. Abgebrochen.' -ForegroundColor Red"
+    bash "$CENTRAL_SCRIPT_DIR/git-main.sh" br
     exit 1
 fi
 
+
 TARGET_BR="${BRANCHES[$((OPT-1))]}"
+
+# NEU: Platzhalter für die Force-Option beim Wechseln
+FORCE_FLAG=""
 
 if [ -n "$(git status --porcelain)" ]; then
     echo ""
-    powershell -Command "Write-Host 'WARNUNG: Sie haben ungesicherte Änderungen im Workspace!' -ForegroundColor Red"
+    # REPARIERT: Nur "WARNUNG:" rot, Rest weiß
+    powershell -Command "Write-Host 'WARNUNG: ' -ForegroundColor Red -NoNewline; Write-Host -ForegroundColor White 'Sie haben ungesicherte Änderungen im Workspace!'"
     echo "1) Ja (Trotzdem wechseln)"
-    echo "2) Nein, nicht wechsel und Status (Änderungen anzeigen)"
-    powershell -Command "Write-Host '3) Abbrechen' -ForegroundColor Red"
+    echo "2) Nein, nicht wechseln und Status (Änderungen anzeigen)"
+    # REPARIERT: Option 3 formatiert
+    powershell -Command "Write-Host '3) ' -ForegroundColor Red -NoNewline; Write-Host -ForegroundColor White 'Abbrechen'"
     
     read -p "Auswahl (1-3): " STATUS_OPT
     
     if [ "$STATUS_OPT" = "1" ]; then
         echo "Wechsle trotz Änderungen..."
+        FORCE_FLAG="-f" # NEU: Aktiviert den erzwungenen Wechsel
     elif [ "$STATUS_OPT" = "2" ]; then
         echo ""
         bash "$CENTRAL_SCRIPT_DIR/git-main.sh" st
         exit 0
     else
         powershell -Command "Write-Host 'Wechsel abgebrochen. Änderungen nicht gesichert.' -ForegroundColor Cyan"
+        bash "$CENTRAL_SCRIPT_DIR/git-main.sh" br # NEU: Zeigt deine Branches beim Abbruch an
         exit 0
     fi
 fi
 
-git switch "$TARGET_BR"
+# REPARIERT: Nutzt das FORCE_FLAG für Auswahl 1
+git switch $FORCE_FLAG "$TARGET_BR"
 bash "$CENTRAL_SCRIPT_DIR/git-main.sh" st
