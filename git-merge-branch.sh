@@ -1,4 +1,11 @@
 #!/bin/bash
+# ==============================================================================
+# Script:      git-merge-branch.sh
+# Memo:        Interaktives Merge-Menü
+# Author:      Sebastian <Sebastian@kruedewagen.de>
+# Status:      Freie Software / Ohne Lizenzbeschränkung
+# ==============================================================================
+
 
 # Lädt alle zentralen Pfade und Systemvariablen (inklusive VSCODE_BIN) aus der globalen git-env.sh
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"

@@ -12,3 +12,5 @@
 [alias]
 	# KEIN HARDCODING: Holt sich den Pfad live aus der globalen Git-Konfiguration
 	go-con = "!f() { bash \"$(git config --global export.scriptdir)/git-switch.sh\"; }; f"
+[export]
+	scriptdir = C:\\Users\\Sebastian/git-script

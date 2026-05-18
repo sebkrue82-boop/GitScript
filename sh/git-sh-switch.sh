@@ -1,4 +1,11 @@
 #!/bin/bash
+# ==============================================================================
+# Script:      sh/git-sh-switch.sh
+# Memo:        Zusatz-Zentraldatei für Switches
+# Author:      Sebastian <Sebastian@kruedewagen.de>
+# Status:      Freie Software / Ohne Lizenzbeschränkung
+# ==============================================================================
+
 
 # Findet die git-env.sh dynamisch aus dem Unterordner heraus
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"

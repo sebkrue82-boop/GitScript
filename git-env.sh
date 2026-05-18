@@ -1,7 +1,11 @@
 #!/bin/bash
-# =========================================================================
-# GLOBAL ENVIRONMENTAL CONFIGURATION (ZENTRALE PFAD- UND PROGRAMMPFLEGE)
-# =========================================================================
+# ==============================================================================
+# Script:      git-env.sh
+# Memo:        Globale Pfad-Brücke
+# Author:      Sebastian <Sebastian@kruedewagen.de>
+# Status:      Freie Software / Ohne Lizenzbeschränkung
+# ==============================================================================
+
 
 # 1. DEIN ZENTRALER SKRIPT-ORDNER (NUR HIER WIRD BEI BEDARF ANGEPASST!)
 export CENTRAL_SCRIPT_DIR="$USERPROFILE/git-script"

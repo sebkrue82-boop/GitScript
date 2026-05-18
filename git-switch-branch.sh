@@ -1,4 +1,10 @@
 #!/bin/bash
+# ==============================================================================
+# Script:      git-switch-branch.sh
+# Memo:        Interaktives Switch-Menü
+# Author:      Sebastian <Sebastian@kruedewagen.de>
+# Status:      Freie Software / Ohne Lizenzbeschränkung
+# ==============================================================================
 
 # Findet die git-env.sh dynamisch im selben Ordner wie dieses Skript
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"

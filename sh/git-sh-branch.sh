@@ -1,4 +1,10 @@
 #!/bin/bash
+# ==============================================================================
+# Script:      sh/git-sh-branch.sh
+# Memo:        Zusatz-Zentraldatei für Branches
+# Author:      Sebastian <Sebastian@kruedewagen.de>
+# Status:      Freie Software / Ohne Lizenzbeschränkung
+# ==============================================================================
 
 # Lädt die globalen Variablen und Pfade
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
