@@ -48,7 +48,7 @@ check_workspace_before_direct_action() {
 case "$CMD" in
     "br")
         # REPARIERT: Übergibt alle verbleibenden Argumente gesammelt an den Router
-        bash "$CENTRAL_SCRIPT_DIR/git-branch-router.sh" "$@"
+        bash "$CENTRAL_SCRIPT_DIR/sh/git-sh-branch.sh" "$@"
         ;;
     "ch")
         if [ -z "$1" ]; then
