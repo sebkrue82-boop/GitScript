@@ -66,7 +66,7 @@ if [ -n "$(git status --porcelain)" ]; then
     echo "1) Ja (Trotzdem wechseln)"
     echo "2) Nein, nicht wechseln und Status (Änderungen anzeigen)"
     # REPARIERT: Option 3 formatiert
-    powershell -Command "Write-Host '3) ' -ForegroundColor Red -NoNewline; Write-Host -ForegroundColor White 'Abbrechen'"
+    powershell -Command "Write-Host '3) Abbrechen' -ForegroundColor Red"
     
     read -p "Auswahl (1-3): " STATUS_OPT
     

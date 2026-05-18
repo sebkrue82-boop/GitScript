@@ -25,7 +25,7 @@ fi
 echo "Wähle eine Option:"
 echo "1) Standard-Konfiguration laden"
 echo "2) Performance-Konfiguration laden"
-echo "3) Abbrechen"
+powershell -Command "Write-Host '3) Abbrechen' -ForegroundColor red"
 
 read -p "Auswahl (1, 2 oder 3): " OPT
 
