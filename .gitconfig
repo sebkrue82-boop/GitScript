@@ -18,7 +18,9 @@
 	ch = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" ch \"$@\"; }; f"
 
 	# Prüft Workspace und führt git switch aus
-	sw = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" sw \"$@\"; }; f"
+	#sw = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" sw \"$@\"; }; f"
+	sw = "!f() { ... bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" sw \"$@\"; }; f"
+
 
 	# Führt Aktionen für git branch aus (JETZT MIT EXAKTER PFAD-ÜGABE)
 	br = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; export CENTRAL_SCRIPT_DIR; bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" br \"$@\"; }; f"

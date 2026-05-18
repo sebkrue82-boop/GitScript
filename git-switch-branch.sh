@@ -18,9 +18,9 @@ fi
 echo "Zu welchem Branch möchten Sie wechseln?"
 for i in "${!BRANCHES[@]}"; do
     BR_NAME="${BRANCHES[$i]}"
-    # FEHLER BEHOBEN: Erzwingt Magenta über PowerShell für den exakten Match des aktuellen Branches
+    # FEHLER BEHOBEN: Erzwingt Grün über PowerShell für den exakten Match des aktuellen Branches
     if [ "$BR_NAME" = "$(git branch --show-current)" ]; then
-        powershell -Command "Write-Host \"$((i+1))) $BR_NAME (aktueller Branch)\" -ForegroundColor Magenta"
+        powershell -Command "Write-Host \"$((i+1))) $BR_NAME (aktueller Branch)\" -ForegroundColor green"
     else
         echo "$((i+1))) $BR_NAME"
     fi
