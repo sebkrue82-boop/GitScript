@@ -44,7 +44,7 @@ if [ -n "$(git status --porcelain)" ]; then
     echo ""
     powershell -Command "Write-Host 'WARNUNG: Sie haben ungesicherte Änderungen im Workspace!' -ForegroundColor Red"
     echo "1) Ja (Trotzdem wechseln)"
-    echo "2) Status (Änderungen anzeigen)"
+    echo "2) Nein, nicht wechsel und Status (Änderungen anzeigen)"
     powershell -Command "Write-Host '3) Abbrechen' -ForegroundColor Red"
     
     read -p "Auswahl (1-3): " STATUS_OPT

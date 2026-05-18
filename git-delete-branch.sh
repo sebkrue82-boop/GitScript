@@ -20,7 +20,8 @@ execute_branch_deletion() {
         exit 1
     fi
 
-    powershell -Command "Write-Host 'WARNUNG: Sie sind im Begriff den Branch [' -NoNewline; Write-Host '$target' -ForegroundColor Green -NoNewline; Write-Host '] unwiderruflich zu löschen!'"
+#    powershell -Command "Write-Host 'WARNUNG: Sie sind im Begriff den Branch [' -NoNewline; Write-Host '$target' -ForegroundColor Green -NoNewline; Write-Host '] unwiderruflich zu löschen!'"
+    powershell -Command "Write-Host 'WARNUNG: Sie sind im Begriff den Branch [' -ForegroundColor Red -NoNewline; Write-Host \"$target\" -ForegroundColor Green -NoNewline; Write-Host '] unwiderruflich zu löschen!' -ForegroundColor Red"
     read -p "Möchten Sie den Branch wirklich löschen? (j/n): " CONFIRM
 
     if [[ "$CONFIRM" =~ ^[jJ] ]]; then
