@@ -20,7 +20,6 @@ print_status_header() {
 # Zentrale Prüfungsfunktion für ungesicherte Änderungen bei Direktaufrufen
 check_workspace_before_direct_action() {
     if [ -n "$(git status --porcelain)" ]; then
-        echo ""
         powershell -Command "Write-Host 'WARNUNG: Sie haben ungesicherte Änderungen im Workspace!' -ForegroundColor Red"
         echo "1) Ja (Trotzdem wechseln)"
         echo "2) Status (Änderungen anzeigen)"
@@ -29,8 +28,7 @@ check_workspace_before_direct_action() {
         read -p "Auswahl (1-3): " STATUS_OPT
         
         if [ "$STATUS_OPT" = "2" ]; then
-            echo ""
-            print_status_header
+             print_status_header
             git status
             exit 0
         elif [ "$STATUS_OPT" = "3" ]; then
@@ -42,33 +40,8 @@ check_workspace_before_direct_action() {
 
 case "$CMD" in
     "br")
-        # INTELLIGENTE BR-WEICHE FÜR ALLE 4 FÄLLE
-        if [ -z "$1" ]; then
-            powershell -Command "Write-Host '[git branch ausgeführt]' -ForegroundColor Cyan"
-            git branch
-        elif [[ ("$1" == "-d" || "$1" == "-D") && -z "$2" ]]; then
-            bash "$CENTRAL_SCRIPT_DIR/git-delete-branch.sh" "$1"
-        elif [[ ("$1" == "-d" || "$1" == "-D") && -n "$2" ]]; then
-            bash "$CENTRAL_SCRIPT_DIR/git-delete-branch.sh" "$1" "$2"
-        else
-            powershell -Command "Write-Host '[git branch $@ ausgeführt]' -ForegroundColor Cyan"
-            if [ "$1" = "-m" ] && [ -z "$2" ]; then
-                bash "$CENTRAL_SCRIPT_DIR/git-rename-branch.sh"
-            else
-                OUT=$(git branch "$@" 2>&1)
-                if [ "$1" = "-m" ] || [ "$2" = "-m" ]; then 
-                    powershell -Command "Write-Host 'Branch erfolgreich umbenannt' -ForegroundColor Magenta"
-                    echo ""; git branch
-                elif [ "$1" = "-c" ] || [ "$1" = "-C" ] || [ "$2" = "-c" ] || [ "$2" = "-C" ]; then 
-                    powershell -Command "Write-Host 'Branch erfolgreich kopiert' -ForegroundColor Green"
-                    echo ""; git branch
-                elif [[ ! "$1" =~ ^- ]]; then 
-                    git branch
-                else 
-                    echo "$OUT"
-                fi
-            fi
-        fi
+        # REPARIERT: Übergibt die Argumente nach dem shift sauber als $1 und $2
+        bash "$CENTRAL_SCRIPT_DIR/git-branch-router.sh" "$1" "$2"
         ;;
     "ch")
         if [ -z "$1" ]; then
