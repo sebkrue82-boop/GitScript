@@ -47,10 +47,21 @@ else
     fi
 
     TARGET_BR="${BRANCHES[$((OPT-1))]}"
+    
+    # NEU: Sicherheitsabfrage direkt nach der Nummern-Auswahl im Menü
+    powershell -Command "Write-Host 'WARNUNG: ' -ForegroundColor Red -NoNewline; Write-Host -ForegroundColor White 'Sie sind im Begriff den Branch [' -NoNewline; Write-Host -ForegroundColor Green \"$TARGET_BR\" -NoNewline; Write-Host -ForegroundColor White \"] in [\" -NoNewline; Write-Host -ForegroundColor Green \"$CURRENT_BR\" -NoNewline; Write-Host -ForegroundColor White '] einfließen zu lassen (Merge)!'"
+    
+    read -p "Möchten Sie diesen Merge wirklich ausführen? (j/n): " CONFIRM
+    if [[ ! "$CONFIRM" =~ ^[jJ]$ && ! "$CONFIRM" =~ ^[jJ][aA]$ ]]; then
+        powershell -Command "Write-Host 'Merge-Vorgang abgebrochen.' -ForegroundColor Cyan"
+        git br
+        exit 0
+    fi
 fi
 
 # Spezifische Merge-Aktion in Cyan signalisieren
 powershell -Command "Write-Host '[git merge $TARGET_BR ausgeführt]' -ForegroundColor Cyan"
+
 
 # Führt den Merge aus und fängt Fehlermeldungen ab
 MERGE_OUT=$(git merge "$TARGET_BR" 2>&1)
