@@ -18,8 +18,6 @@ print_status_header() {
 }
 
 # Zentrale Prüfungsfunktion für ungesicherte Änderungen bei Direktaufrufen
-# Zentrale Prüfungsfunktion für ungesicherte Änderungen bei Direktaufrufen
-# Zentrale Prüfungsfunktion für ungesicherte Änderungen bei Direktaufrufen
 check_workspace_before_direct_action() {
     # REPARIERT: Holt den Status und filtert ungültige "null"-Dateien unter Windows fehlerfrei heraus
     local WORKSPACE_CHANGED=$(git status --porcelain 2>/dev/null | grep -v "null")
@@ -46,10 +44,7 @@ check_workspace_before_direct_action() {
 }
 
 case "$CMD" in
-    "br")
-        # REPARIERT: Übergibt alle verbleibenden Argumente gesammelt an den Router
-        bash "$CENTRAL_SCRIPT_DIR/sh/git-sh-branch.sh" "$@"
-        ;;
+
     "ch")
         if [ -z "$1" ]; then
             bash "$CENTRAL_SCRIPT_DIR/git-checkout-branch.sh"
@@ -66,40 +61,7 @@ case "$CMD" in
             git br
         fi
         ;;
-    "sw")
-        # Prüfen, ob der eingegebene Branch existiert. Das reine "-" wird ignoriert!
-        if [ -n "$1" ] && [ "$1" != "-" ] && [[ ! "$1" =~ ^- ]] && ! git rev-parse --verify "$1" >/dev/null 2>&1; then
-            powershell -Command "Write-Host 'WARNUNG: ' -ForegroundColor Red -NoNewline; Write-Host -ForegroundColor White 'Der Branch [' -NoNewline; Write-Host -ForegroundColor Green \"$1\" -NoNewline; Write-Host -ForegroundColor White '] existiert nicht. Öffne Auswahlmenü...'"
-            set --  
-        fi # <- Dieses fi schließt die Existenzprüfung sauber ab
-
-        if [ -z "$1" ]; then
-            bash "$CENTRAL_SCRIPT_DIR/git-switch-branch.sh"
-        else
-            # Schließt das reine "-" aus den Optionen aus, damit es wie ein Branch behandelt wird
-            if [[ "$1" =~ ^- ]] && [ "$1" != "-" ]; then
-                # Prüfen, ob nach -c / -C der Branch-Name fehlt
-                if [[ ("$1" == "-c" || "$1" == "-C") && -z "$2" ]]; then
-                    powershell -Command "Write-Host 'WARNUNG: ' -ForegroundColor Red -NoNewline; Write-Host -ForegroundColor White 'Es wurde kein Name für den neuen Branch übergeben!'"
-                    powershell -Command "Write-Host 'Syntax: ' -ForegroundColor Cyan -NoNewline; Write-Host -ForegroundColor White 'git sw -c [Neuer_Branch_Name]'"
-                    git br
-                    exit 1
-                fi
-                
-                powershell -Command "Write-Host '[git switch $@ ausgeführt]' -ForegroundColor Cyan"
-                git switch --quiet "$@" > /dev/null 2>&1
-            else
-                # Variable leeren, Abfrage starten, und $FORCE_OPTION beim switch mitgeben!
-                FORCE_OPTION=""
-                check_workspace_before_direct_action
-                powershell -Command "Write-Host '[git switch $@ ausgeführt]' -ForegroundColor Cyan"
-                git switch $FORCE_OPTION --quiet "$@" > /dev/null 2>&1
-            fi
-            #print_status_header
-            git br
-        fi
-        ;;
-    "me")
+     "me")
         # 1. Fall: "git me [quatsch]" -> Prüfen, ob der eingegebene Branch existiert
         if [ -n "$1" ] && ! git rev-parse --verify "$1" >/dev/null 2>&1; then
             powershell -Command "Write-Host 'WARNUNG: ' -ForegroundColor Red -NoNewline; Write-Host -ForegroundColor White 'Der Branch [' -NoNewline; Write-Host -ForegroundColor Green \"$1\" -NoNewline; Write-Host -ForegroundColor White '] existiert nicht. Öffne Auswahlmenü...'"
