@@ -24,7 +24,7 @@ elif [[ "$1" == "-d" || "$1" == "-D" ]] && [ -n "$2" ]; then
         bash "$CENTRAL_SCRIPT_DIR/git-delete-branch.sh" "$1"
     else
         # REPARIERT: Keine eigene Abfrage mehr! Zeigt nur den Header und springt sofort ins Lösch-Skript
-        powershell -Command "Write-Host '[git branch $1 $2 ausgeführt]' -ForegroundColor Cyan"
+        #powershell -Command "Write-Host '[git branch $1 $2 ausgeführt]' -ForegroundColor Cyan"
         bash "$CENTRAL_SCRIPT_DIR/git-delete-branch.sh" "$1" "$2"
     fi
 
