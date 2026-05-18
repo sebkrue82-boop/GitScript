@@ -36,23 +36,24 @@ get_memo() {
     fi
 }
 
-# Funktion zum Zeichnen der mehrspaltigen Tabelle (Mehr Memo-Platz, weniger Striche)
+# Funktion zum Zeichnen der mehrspaltigen Tabelle (Läuft stabil mit 12+ Dateien)
 draw_multicolumn_table() {
     clear
     printf "${CYAN}[git script-edit läuft...]${NC}\n"
     echo "Welches Skript möchten Sie öffnen?"
     echo "--------------------------------------------------------------------------------------------------------------------------------------------"
 
-    for ((i=0; i<half; i++)); do
-        # Linke Spalte formatieren (Memo auf 35 Zeichen verbreitert, Trennstriche entfernt)
+    # Neues, dynamisches Zeilen-Layout für unendlich viele Dateien
+    for ((i=0; i<total_files; i+=2)); do
+        # Linke Spalte (Gerader Index: 0, 2, 4...)
         nr_l=$((i + 1))
         name_l="${FILE_NAMES[$i]}"
         memo_l="${FILE_MEMOS[$i]}"
         if [ "$name_l" = ".gitconfig" ]; then name_l="[.gitconfig]"; fi
         entry_l=$(printf "[${BOLD}%2d${NC}] %-25s   %-35s" "$nr_l" "$name_l" "$memo_l")
 
-        # Rechte Spalte formatieren (falls vorhanden)
-        idx_r=$((i + half))
+        # Rechte Spalte (Ungerader Index: 1, 3, 5...)
+        idx_r=$((i + 1))
         entry_r=""
         if [ $idx_r -lt $total_files ]; then
             nr_r=$((idx_r + 1))
@@ -67,7 +68,7 @@ draw_multicolumn_table() {
     done
 
     echo "--------------------------------------------------------------------------------------------------------------------------------------------"
-    # Deine gemerkten Systemoptionen perfekt eingepasst
+    # Deine exakt gemerkten Systemoptionen und Formatierungen am Ende
     printf "[${BOLD}%2d${NC}] %-25s | %s\n" "$opt_all" "[ALLE DATEIEN]" "Öffnet alle Skripte & beendet das Menü"
     printf "[${BOLD}%2d${NC}] %-25s | %s\n" "$opt_switch" "[SOFTWARE WECHSELN]" "Zurück zur Software-Auswahl"
     printf "${RED}[${BOLD}%2d${NC}${RED}] %-25s${NC} | ${RED}bricht das Script ab${NC}\n" "$opt_cancel" "Abbrechen"
@@ -167,7 +168,6 @@ while true; do
     fi
 
     total_files=${#FILE_NAMES[@]}
-    half=$(( (total_files + 1) / 2 ))
     opt_all=$((total_files + 1))
     opt_switch=$((total_files + 2))
     opt_cancel=$((total_files + 3))
@@ -177,7 +177,7 @@ while true; do
         FILE_MEMOS[$m]=$(get_memo "${FILE_PATHS[$m]}")
     done
 
-    # KORREKTUR: Aufruf der Funktion mit dem exakten Namen
+    # Korrekter Aufruf der geänderten Tabellenfunktion
     draw_multicolumn_table
 
     # INNERE SCHLEIFE: Wartet statisch auf die Eingabe des Nutzers
@@ -228,7 +228,6 @@ while true; do
             exit 0
         fi
         
-        # KORREKTUR: Aufruf der Funktion mit dem exakten Namen
         draw_multicolumn_table
     done
 done
