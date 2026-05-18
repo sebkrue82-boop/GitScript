@@ -1,6 +1,6 @@
 #!/bin/bash
 # ==============================================================================
-# Script:      git-switch.sh
+# Script:      git-sh-config-sw.sh
 # Memo:        Konfigurations-Umschalter
 # Author:      Sebastian <Sebastian@kruedewagen.de>
 # Status:      Freie Software / Ohne Lizenzbeschränkung

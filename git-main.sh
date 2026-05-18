@@ -79,7 +79,7 @@ case "$CMD" in
         echo -ne '\e[0m' # Setzt die Terminalfarbe sofort wieder auf Standard zurück
         
         if [ -n "$NEW_MSG" ]; then
-            powershell -Command "Write-Host '[git commit --amend ausgeführt]' -ForegroundColor Cyan"
+            powershell -Command "Write-Host '[git commit --amend -m ausgeführt]' -ForegroundColor Cyan"
             
             # Führt den Commit aus, schneidet die 1. Zeile ab und behält Zeile 2-3
             git commit --amend -m "$NEW_MSG" | tail -n +2

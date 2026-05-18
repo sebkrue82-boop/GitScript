@@ -1,7 +1,7 @@
 #!/bin/bash
 # ==============================================================================
 # Script:      sh/git-sh-checkout.sh
-# Memo:        Interaktives Checkout und Dateiwiederherstellung
+# Memo:        Interaktives Checkout mit Abfragen
 # Author:      Sebastian <Sebastian@kruedewagen.de>
 # Status:      Freie Software / Ohne Lizenzbeschränkung
 # ==============================================================================
