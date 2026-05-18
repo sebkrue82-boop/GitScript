@@ -117,12 +117,24 @@ case "$CMD" in
         fi
         ;;
     "amend")
-        if [ -z "$1" ]; then
+        # Holt den Text des allerletzten Commits
+        OLD_MSG=$(git log -1 --pretty=format:%s 2>/dev/null)
+        print_status_header
+        
+        # Zeigt die gelbe Frage an und schaltet das Eingabefeld auf Grün um
+        read -e -i "$OLD_MSG" -p $'\e[33mCommit-Text ändern: \e[32m' NEW_MSG
+        echo -ne '\e[0m' # Setzt die Terminalfarbe sofort wieder auf Standard zurück
+        
+        if [ -n "$NEW_MSG" ]; then
             powershell -Command "Write-Host '[git commit --amend ausgeführt]' -ForegroundColor Cyan"
-            git commit --amend
+            
+            # Führt den Commit aus, schneidet die 1. Zeile ab und behält Zeile 2-3
+            git commit --amend -m "$NEW_MSG" | tail -n +2
+            
+            # Setzt deine formatierte Statuszeile ganz oben drüber
+            print_status_header
         else
-            powershell -Command "Write-Host '[git commit --amend $@ ausgeführt]' -ForegroundColor Cyan"
-            git commit --amend "$@"
+            powershell -Command "Write-Host 'Commit-Text unverändert gelassen.' -ForegroundColor Cyan"
         fi
         ;;
     "BrCo")
