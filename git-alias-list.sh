@@ -27,6 +27,7 @@ powershell -Command "
     @('ls', '[log]', '- Übersicht Commits mit Datum und Ersteller'),
     @('lo', '[log]', '- log --oneline verbesserte Darstellung'),
     @('last', '[log]', '- verbesserte Ansicht letzter Commit [log -1 HEAD]'),
+    @('DataTree', '[ls-tree]', '- list von Dateien von Branches oder IDs [ls-tree --name-only]'),
     '-------------------------------------------------------------------------',
     @('br', '[branch]', '- Shortcuts'),
     @('b', '[branch]', '- Anzeigen der Branches nach Datum sortiert'),

@@ -1,3 +1,4 @@
+# Memo: Git-Hauptkonfiguration
 [configversion]
 	active = PERFORMANCE
 	filename = .gitconfig_perf
@@ -79,10 +80,11 @@
 	alias = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" alias; }; f"
 
 	# Öffnet alle externen Skripte wahlweise im Notepad oder in VS Code
-	ed = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-open-all.sh\"; }; f"
+	ed = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-edit.sh\"; }; f"
 
 	# Startet ein interaktives Merge-Menü und fängt Konflikte ab
-	me = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" me \"$@\"; }; f"
+#	me = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" me \"$@\"; }; f"
+	me = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; export CENTRAL_SCRIPT_DIR; bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-merge.sh\" \"$@\"; }; f"
 
 
     DataTree = "!git ls-tree --name-only"
