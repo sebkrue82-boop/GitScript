@@ -40,8 +40,8 @@ check_workspace_before_direct_action() {
 
 case "$CMD" in
     "br")
-        # REPARIERT: Übergibt die Argumente nach dem shift sauber als $1 und $2
-        bash "$CENTRAL_SCRIPT_DIR/git-branch-router.sh" "$1" "$2"
+        # REPARIERT: Übergibt alle verbleibenden Argumente gesammelt an den Router
+        bash "$CENTRAL_SCRIPT_DIR/git-branch-router.sh" "$@"
         ;;
     "ch")
         if [ -z "$1" ]; then

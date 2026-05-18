@@ -34,7 +34,7 @@ execute_branch_deletion() {
             echo "$OUT"
         fi
     else
-        powershell -Command "Write-Host 'Löschvorgang abgebrochen.' -ForegroundColor Cyan"
+        powershell -Command "Write-Host 'abgebrochen.' -ForegroundColor Cyan"
     fi
 }
 

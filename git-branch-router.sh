@@ -16,24 +16,16 @@ elif [[ ("$1" == "-d" || "$1" == "-D") && -z "$2" ]]; then
     # Springt direkt ins Menü, blockiert den Cyan-Header
     bash "$CENTRAL_SCRIPT_DIR/git-delete-branch.sh" "$1"
 
-# 3. FALL: Löschen MIT Branch-Namen (Prüfung auf Existenz)
-elif [[ ("$1" == "-d" || "$1" == "-D") && -n "$2" ]]; then
-    # Prüft die Existenz des lokalen Branches fehlerfrei
-    if ! git show-ref --verify --quiet "refs/heads/$2"; then
+# 3. FALL: Löschen MIT Branch-Namen (Greift bei -d UND -D)
+elif [[ "$1" == "-d" || "$1" == "-D" ]] && [ -n "$2" ]; then
+    # Prüft zuverlässig, ob der Branch im Repository existiert
+    if ! git rev-parse --verify "refs/heads/$2" >/dev/null 2>&1; then
         powershell -Command "Write-Host 'WARNUNG: ' -ForegroundColor Red -NoNewline; Write-Host -ForegroundColor White 'Der zu löschende Branch [' -NoNewline; Write-Host -ForegroundColor Green \"$2\" -NoNewline; Write-Host -ForegroundColor White '] existiert nicht. Öffne Auswahlmenü...'"
         bash "$CENTRAL_SCRIPT_DIR/git-delete-branch.sh" "$1"
     else
-        # SICHERHEITSABFRAGE: Wenn der Branch existiert, erst nachfragen!
-        powershell -Command "Write-Host 'WARNUNG: ' -ForegroundColor Red -NoNewline; Write-Host -ForegroundColor White 'Sie sind im Begriff den Branch [' -NoNewline; Write-Host -ForegroundColor Green \"$2\" -NoNewline; Write-Host -ForegroundColor White '] unwiderruflich zu löschen!'"
-        
-        read -p "Möchten Sie diesen Branch wirklich löschen? (j/n): " CONFIRM
-        if [[ "$CONFIRM" =~ ^[jJ]$ || "$CONFIRM" =~ ^[jJ][aA]$ ]]; then
-            powershell -Command "Write-Host '[git branch $1 $2 ausgeführt]' -ForegroundColor Cyan"
-            bash "$CENTRAL_SCRIPT_DIR/git-delete-branch.sh" "$1" "$2"
-        else
-            powershell -Command "Write-Host 'Löschvorgang abgebrochen.' -ForegroundColor Cyan"
-            exit 0
-        fi
+        # REPARIERT: Keine eigene Abfrage mehr! Zeigt nur den Header und springt sofort ins Lösch-Skript
+        powershell -Command "Write-Host '[git branch $1 $2 ausgeführt]' -ForegroundColor Cyan"
+        bash "$CENTRAL_SCRIPT_DIR/git-delete-branch.sh" "$1" "$2"
     fi
 
 # 4. FALL: Kopieren oder sonstige Flags

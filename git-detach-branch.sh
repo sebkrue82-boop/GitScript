@@ -68,7 +68,7 @@ if [[ "$CONFIRM" =~ ^[jJ] ]]; then
         echo "$OUT"
     fi
 else
-    powershell -Command "Write-Host 'Löschvorgang abgebrochen.' -ForegroundColor Cyan"
+    powershell -Command "Write-Host 'abgebrochen.' -ForegroundColor Cyan"
 fi
 
 # Zeigt am Ende automatisch die aktualisierte Liste über das zentrale Hauptskript an
