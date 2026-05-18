@@ -19,10 +19,10 @@ print_status_header() {
 
 # Zentrale Prüfungsfunktion für ungesicherte Änderungen bei Direktaufrufen
 check_workspace_before_direct_action() {
-    if [ -n "$(git status --porcelain)" ]; then
+    if [ -n "$(git status --porcelain --ignore-submodules=all 2>/dev/null)" ]; then
         powershell -Command "Write-Host 'WARNUNG: Sie haben ungesicherte Änderungen im Workspace!' -ForegroundColor Red"
         echo "1) Ja (Trotzdem wechseln)"
-        echo "2) Status (Änderungen anzeigen)"
+        echo "2) nein und Status anzeigen"
         powershell -Command "Write-Host '3) Abbrechen' -ForegroundColor Red"
         
         read -p "Auswahl (1-3): " STATUS_OPT
@@ -57,10 +57,42 @@ case "$CMD" in
         fi
         ;;
     "sw")
+        # Prüfen, ob der eingegebene Branch existiert. Das reine "-" wird ignoriert, da es dynamisch ist!
+        if [ -n "$1" ] && [ "$1" != "-" ] && [[ ! "$1" =~ ^- ]] && ! git rev-parse --verify "$1" >/dev/null 2>&1; then
+            powershell -Command "Write-Host 'WARNUNG: ' -ForegroundColor Red -NoNewline; Write-Host -ForegroundColor White 'Der Branch [' -NoNewline; Write-Host -ForegroundColor Green \"$1\" -NoNewline; Write-Host -ForegroundColor White '] existiert nicht. Öffne Auswahlmenü...'"
+            set --  
+        fi
+
         if [ -z "$1" ]; then
             bash "$CENTRAL_SCRIPT_DIR/git-switch-branch.sh"
         else
-            if [[ "$1" =~ ^- ]]; then
+            # ÄNDERUNG 1: Schließt das reine "-" aus den Optionen aus, damit es wie ein Branch behandelt wird
+            if [[ "$1" =~ ^- ]] && [ "$1" != "-" ]; then
+                # Prüfen, ob nach -c / -C der Branch-Name fehlt
+                if [[ ("$1" == "-c" || "$1" == "-C") && -z "$2" ]]; then
+                    powershell -Command "Write-Host 'WARNUNG: ' -ForegroundColor Red -NoNewline; Write-Host -ForegroundColor White 'Es wurde kein Name für den neuen Branch übergeben!'"
+                    powershell -Command "Write-Host 'Syntax: ' -ForegroundColor Cyan -NoNewline; Write-Host -ForegroundColor White 'git sw -c [Neuer_Branch_Name]'"
+                    git br
+                    exit 1
+                fi
+                
+                powershell -Command "Write-Host '[git switch $@ ausgeführt]' -ForegroundColor Cyan"
+                git switch --quiet "$@" > /dev/null 2>&1
+            else
+                # ÄNDERUNG 2: Variable leeren, Abfrage starten, und $FORCE_OPTION beim switch mitgeben!
+                FORCE_OPTION=""
+                check_workspace_before_direct_action
+                powershell -Command "Write-Host '[git switch $@ ausgeführt]' -ForegroundColor Cyan"
+                git switch $FORCE_OPTION --quiet "$@" > /dev/null 2>&1
+            fi
+            print_status_header
+            git br
+        fi
+        ;;
+        if [ -z "$1" ]; then
+            bash "$CENTRAL_SCRIPT_DIR/git-switch-branch.sh"
+        else
+            if [[ "$1" =~ ^- ]] && [ "$1" != "-" ]; then
                 # Prüfen, ob nach -c / -C der Branch-Name fehlt
                 if [[ ("$1" == "-c" || "$1" == "-C") && -z "$2" ]]; then
                     powershell -Command "Write-Host 'WARNUNG: ' -ForegroundColor Red -NoNewline; Write-Host -ForegroundColor White 'Es wurde kein Name für den neuen Branch übergeben!'"
