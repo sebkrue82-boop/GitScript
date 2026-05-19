@@ -1,3 +1,10 @@
+# ==============================================================================
+# Script:      .gitconfig
+# Memo:        Deine Haupt-Konfigurationsdatei
+# Author:      Sebastian <Sebastian@kruedewagen.de>
+# Status:      Freie Software / Ohne Lizenzbeschränkung
+# ==============================================================================
+
 [configversion]
 	active = STANDARD
 	filename = .gitconfig_standard
@@ -10,7 +17,8 @@
 	defaultBranch = main
 
 [alias]
-	# KEIN HARDCODING: Holt sich den Pfad live aus der globalen Git-Konfiguration
-	go-con = "!f() { bash \"$(git config --global export.scriptdir)/git-switch.sh\"; }; f"
+	# Holt sich den Pfad live aus der globalen Git-Konfiguration
+	go-con = "!f() { . $(git config --global export.scriptdir)/git-env.sh && bash $CENTRAL_SCRIPT_DIR/sh/git-sh-config-sw.sh; }; f"
+
 [export]
 	scriptdir = C:\\Users\\Sebastian/git-script

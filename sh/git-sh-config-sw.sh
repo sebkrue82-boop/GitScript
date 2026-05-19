@@ -17,15 +17,16 @@ fi
 V=$(git config --global configversion.active)
 
 if [ "$V" = "PERFORMANCE" ]; then
-    powershell -Command "Write-Host 'Aktuell geladen: [PERFORMANCE]' -ForegroundColor Green"
+    powershell -Command "Write-Host 'Aktuell geladen: [' -ForegroundColor White -NoNewline; Write-Host 'PERFORMANCE' -ForegroundColor Green -NoNewline; Write-Host ']' -ForegroundColor White"
 else
-    powershell -Command "Write-Host 'Aktuell geladen: [STANDARD]' -ForegroundColor Yellow"
+    powershell -Command "Write-Host 'Aktuell geladen: [' -ForegroundColor White -NoNewline; Write-Host 'STANDARD' -ForegroundColor Yellow -NoNewline; Write-Host ']' -ForegroundColor White"
 fi
 
+
 echo "Wähle eine Option:"
-echo "1) Standard-Konfiguration laden"
-echo "2) Performance-Konfiguration laden"
-powershell -Command "Write-Host '3) Abbrechen' -ForegroundColor red"
+powershell -Command "Write-Host '1) [' -ForegroundColor White -NoNewline; Write-Host 'Standard' -ForegroundColor Yellow -NoNewline; Write-Host ']-Konfiguration laden' -ForegroundColor White"
+powershell -Command "Write-Host '2) [' -ForegroundColor White -NoNewline; Write-Host 'Performance' -ForegroundColor Green -NoNewline; Write-Host ']-Konfiguration laden' -ForegroundColor White"
+powershell -Command "Write-Host '3) Abbrechen' -ForegroundColor Red"
 
 read -p "Auswahl (1, 2 oder 3): " OPT
 
@@ -42,11 +43,11 @@ if [ "$OPT" = "1" ]; then
         
         # Setzt die globale Brücken-Variable für die neue Konfiguration neu
         git config --global export.scriptdir "$CENTRAL_SCRIPT_DIR"
-        powershell -Command "Write-Host '-> Werte in git-script/.gitconfig_perf gesichert & gewechselt zu [STANDARD] (Format: CRLF)' -ForegroundColor Yellow"
+        powershell -Command "Write-Host '[STANDARD]' -ForegroundColor Yellow -NoNewline; Write-Host ' -> Werte in git-script/.gitconfig_perf gesichert & gewechselt' -ForegroundColor White"
     fi
 elif [ "$OPT" = "2" ]; then
     if [ "$V" = "PERFORMANCE" ]; then
-        powershell -Command "Write-Host 'PERFORMANCE ist bereits aktiv. Keine Aktion nötig.' -ForegroundColor Green"
+        powershell -Command "Write-Host 'PERFORMANCE ist bereits active. Keine Aktion nötig.' -ForegroundColor Green"
     else
         # Profile unter Verwendung der zentralen Variable kopieren
         cp ~/.gitconfig "$CENTRAL_SCRIPT_DIR/.gitconfig_standard"
@@ -57,7 +58,7 @@ elif [ "$OPT" = "2" ]; then
         
         # Setzt die globale Brücken-Variable für die neue Konfiguration neu
         git config --global export.scriptdir "$CENTRAL_SCRIPT_DIR"
-        powershell -Command "Write-Host '-> Werte in git-script/.gitconfig_standard gesichert & gewechselt zu [PERFORMANCE] (Format: CRLF)' -ForegroundColor Green"
+        powershell -Command "Write-Host '[PERFORMANCE]' -ForegroundColor Green -NoNewline; Write-Host ' -> Werte in git-script/.gitconfig_standard gesichert & gewechselt' -ForegroundColor White"
     fi
 elif [ "$OPT" = "3" ]; then
     powershell -Command "Write-Host 'Abgebrochen. Nichts verändert.' -ForegroundColor Cyan"
