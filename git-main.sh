@@ -59,23 +59,29 @@ case "$CMD" in
         fi
         
         print_status_header
-        powershell -Command "Write-Host '✔' -ForegroundColor Green -NoNewline;"
-        # 1. SCHRITT: Führt git status aus und speichert die Ausgabe
-        STATUS_OUT=$(git status "$@")
-        GIT_EXIT_CODE=$? # Sichert sofort den Erfolgsstatus (0 = OK)
-        
-        # Gibt den echten Git-Status auf dem Bildschirm aus
-        echo "$STATUS_OUT"
+                
+        # 1. SCHRITT: Führt git status leise aus, um zu prüfen, ob er "clean" ist
+        STATUS_OUT=$(git status "$@" 2>&1)
+        GIT_EXIT_CODE=$? 
 
-        # 2. SCHRITT: Entscheide erst, wenn der Befehl fehlerfrei war (Code 0)
-        if [ $GIT_EXIT_CODE -eq 0 ]; then
-            if [[ "$STATUS_OUT" =~ "nothing to commit, working tree clean" ]]; then
-                printf "\n"
-                powershell -Command "Write-Host '✔' -ForegroundColor Green -NoNewline; Write-Host ' everything is safe & clean' -ForegroundColor White"
-            fi
+        # 2. SCHRITT: Wenn ein Git-Fehler auftritt, färben wir die Ausgabe komplett ROT ein
+        if [ $GIT_EXIT_CODE -ne 0 ]; then
+            powershell -Command "Write-Host \"$STATUS_OUT\" -ForegroundColor Red"
+        
+        # 3. SCHRITT: Wenn alles OK ist UND der Status clean ist -> Häkchen anhängen
+        elif [[ "$STATUS_OUT" =~ "nothing to commit, working tree clean" ]]; then
+            echo "$STATUS_OUT" | while IFS= read -r line; do
+                if [[ "$line" =~ "nothing to commit, working tree clean" ]]; then
+                    powershell -Command "Write-Host 'nothing to commit, working tree clean  ' -NoNewline; Write-Host '✔' -ForegroundColor Green"
+                else
+                    echo "$line"
+                fi
+            done
+        else
+            # 4. SCHRITT: Wenn nicht clean (z.B. geänderte Dateien) -> Komplettes Original mit Git-Farben anzeigen!
+            git status "$@"
         fi
         ;;
-
 
     "cm")
         if [ -z "$1" ]; then

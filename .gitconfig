@@ -33,8 +33,9 @@
 	br = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; export CENTRAL_SCRIPT_DIR; bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-branch.sh\" \"$@\"; }; f"
 
 	# Führt git status aus
-	st = "!powershell -Command \"Write-Host '[' -NoNewline; Write-Host 'git status' -ForegroundColor Cyan -NoNewline; Write-Host ' ausgeführt]'\" && powershell -Command \"\\$b = (git branch --show-current); \\$i = (git rev-parse --short HEAD); \\$c = (git log -1 --pretty=format:%s); \\$d = (git log -1 --format='%cd' --date=format:'%Y_%m_%d %H:%M:%S'); Write-Host 'Branch = [' -NoNewline; Write-Host \\$b -ForegroundColor Magenta -NoNewline; Write-Host '] ID=[' -NoNewline; Write-Host \\$i -ForegroundColor Yellow -NoNewline; Write-Host '] Commit=[' -NoNewline; Write-Host \\$c -ForegroundColor Green -NoNewline; Write-Host \"]  \\$d\";\" && git status"
-
+#	st = "!powershell -Command \"Write-Host '[' -NoNewline; Write-Host 'git status' -ForegroundColor Cyan -NoNewline; Write-Host ' ausgeführt]'\" && powershell -Command \"\\$b = (git branch --show-current); \\$i = (git rev-parse --short HEAD); \\$c = (git log -1 --pretty=format:%s); \\$d = (git log -1 --format='%cd' --date=format:'%Y_%m_%d %H:%M:%S'); Write-Host 'Branch = [' -NoNewline; Write-Host \\$b -ForegroundColor Magenta -NoNewline; Write-Host '] ID=[' -NoNewline; Write-Host \\$i -ForegroundColor Yellow -NoNewline; Write-Host '] Commit=[' -NoNewline; Write-Host \\$c -ForegroundColor Green -NoNewline; Write-Host \"]  \\$d\";\" && git status"
+	st = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" st \"$@\"; }; f"
+	
 	# Führt git commit aus
 	cm = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" cm \"$@\"; }; f"
 
