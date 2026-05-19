@@ -57,9 +57,26 @@ case "$CMD" in
         else
             powershell -Command "Write-Host '[git status $@ ausgeführt]' -ForegroundColor Cyan"
         fi
+        
         print_status_header
-        git status "$@"
+        powershell -Command "Write-Host '✔' -ForegroundColor Green -NoNewline;"
+        # 1. SCHRITT: Führt git status aus und speichert die Ausgabe
+        STATUS_OUT=$(git status "$@")
+        GIT_EXIT_CODE=$? # Sichert sofort den Erfolgsstatus (0 = OK)
+        
+        # Gibt den echten Git-Status auf dem Bildschirm aus
+        echo "$STATUS_OUT"
+
+        # 2. SCHRITT: Entscheide erst, wenn der Befehl fehlerfrei war (Code 0)
+        if [ $GIT_EXIT_CODE -eq 0 ]; then
+            if [[ "$STATUS_OUT" =~ "nothing to commit, working tree clean" ]]; then
+                printf "\n"
+                powershell -Command "Write-Host '✔' -ForegroundColor Green -NoNewline; Write-Host ' everything is safe & clean' -ForegroundColor White"
+            fi
+        fi
         ;;
+
+
     "cm")
         if [ -z "$1" ]; then
             powershell -Command "Write-Host '[git commit ausgeführt]' -ForegroundColor Cyan"
