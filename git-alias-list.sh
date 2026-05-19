@@ -26,7 +26,6 @@ powershell -Command "
     '-------------------------------------------------------------------------',
     @('cm', '[commit]', '- verbesserter Commit mit (cm = mit -m // cm -m // cm -am)'),
     @('acm', '[commit]', '- [add -A] + [Commit -m \"\"] + verbessertem Text'),
-    @('cm-ned', '[commit]', '- [add -A] + [amend --no-edit] bei Löschungen/Änderungen'),
     @('amend', '[commit]', '- verbesserter Commit --amend mit Text-Hiltestellung'),
     '-------------------------------------------------------------------------',
     @('lg', '[log]', '- Übersicht Commits mit Alter und Ersteller'),

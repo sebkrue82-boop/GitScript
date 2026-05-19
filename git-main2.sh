@@ -66,14 +66,6 @@ case "$CMD" in
             fi
         fi
         ;;
-    "cm-ned")
-        powershell -Command "Write-Host '[git add -A && git commit --amend --no-edit ausgeführt]' -ForegroundColor Cyan"
-        git add -A
-        OUT=$(git commit --amend --no-edit 2>&1)
-        REST=$(echo "$OUT" | tail -n +2); HASH=$(git rev-parse --short HEAD); BR=$(git branch --show-current); MSG=$(git log -1 --pretty=format:%s)
-        powershell -Command "Write-Host \"[$HASH] \" -ForegroundColor Yellow -NoNewline; Write-Host \"[$BR] \" -ForegroundColor Magenta -NoNewline; Write-Host \"[$MSG]\" -ForegroundColor Green"
-        echo "$REST"
-        ;;
     "lg")
         bash "$CENTRAL_SCRIPT_DIR/git-main.sh" BrCo
         git log --color --graph --pretty=format:'%C(yellow)%h%Creset - %Cgreen%d%Creset%s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit "$@"

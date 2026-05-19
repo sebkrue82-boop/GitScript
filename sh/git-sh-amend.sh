@@ -82,31 +82,41 @@ elif [ "$1" = "-m" ] && [ -z "$2" ]; then
         powershell -Command "Write-Host 'Commit-Text unverändert gelassen.' -ForegroundColor Cyan"
     fi
 
-# FALL 3: Aufruf von "git amend" ohne Parameter (Staging und --no-edit)
+# FALL 3: Aufruf von "git amend" ohne Parameter (Erweiterte Abfrage)
 else
-    # Zeile 1: Branch (Standardfarbe), ID (Gelb), aktueller Text (Grün)
+    # Zeile 1: Branch (Magenta), ID (Gelb), aktueller Text (Grün)
     powershell -Command "Write-Host 'Branch [' -NoNewline; Write-Host \"$CUR_BR\" -ForegroundColor Magenta -NoNewline; Write-Host '] ID[' -NoNewline; Write-Host \"$CUR_ID\" -ForegroundColor Yellow -NoNewline; Write-Host '] aktueller Text[' -NoNewline; Write-Host \"$OLD_MSG\" -ForegroundColor Green -NoNewline; Write-Host ']'"
-
-    # Zeile 2: Die dreistufige Abfrage
+    
+    # Zeile 2: Die vierstufige Abfrage
     powershell -Command "Write-Host 'Achtung: ' -ForegroundColor Red -NoNewline; Write-Host 'Sollen alle Änderungen gestaged und dem aktuellen Commit hinzugefügt werden?: ' -ForegroundColor White"
     echo "1) Ja [git add -A && git commit --amend --no-edit]"
     echo "2) Nein, und [git status]"
-    powershell -Command "Write-Host '3) Abbrechen' -ForegroundColor Red"
-
+    echo "3) Nein, und den Commit-Text ändern [git amedn -m]"
+    powershell -Command "Write-Host '4) Abbrechen' -ForegroundColor Red"
     
-    read -p "Auswahl (1-3): " OPT_NO_M
+    read -p "Auswahl (1-4): " OPT_NO_M
     OPT_NO_M=$(echo "$OPT_NO_M" | tr -d '\r')
 
     if [ "$OPT_NO_M" = "1" ]; then
         powershell -Command "Write-Host '[git add -A && git commit --amend --no-edit ausgeführt]' -ForegroundColor Cyan"
         git add -A
         git commit --amend --no-edit | tail -n +2
-    #    print_status_header
-        git st
+        print_status_header
     elif [ "$OPT_NO_M" = "2" ]; then
         powershell -Command "Write-Host '[git status ausgeführt]' -ForegroundColor Cyan"
-    #    print_status_header
-        git st
+        print_status_header
+        git status
+    elif [ "$OPT_NO_M" = "3" ]; then
+        # SPRUNG ZUR TEXTEINGABE (Startet direkt die Bearbeitung des alten Textes)
+        read -e -i "$OLD_MSG" -p $'\e[33mCommit-Text ändern: \e[32m' NEW_MSG
+        echo -ne '\e[0m'
+        if [ -n "$NEW_MSG" ]; then
+            powershell -Command "Write-Host '[git commit --amend -m ausgeführt]' -ForegroundColor Cyan"
+            git commit --amend -m "$NEW_MSG" | tail -n +2
+            print_status_header
+        else
+            powershell -Command "Write-Host 'Commit-Text unverändert gelassen.' -ForegroundColor Cyan"
+        fi
     else
         powershell -Command "Write-Host 'Abgebrochen.' -ForegroundColor Cyan"
         exit 0
