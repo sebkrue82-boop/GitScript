@@ -39,7 +39,9 @@
 	cm = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" cm \"$@\"; }; f"
 
 	# Führt git commit --amend aus
-	amend = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" amend \"$@\"; }; f"
+#	amend = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" amend \"$@\"; }; f"
+	amend = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; export CENTRAL_SCRIPT_DIR; bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-amend.sh\" \"$@\"; }; f"
+
 
 	# Zeigt den aktuellen Branch an
 	BrCo = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" BrCo; }; f"
