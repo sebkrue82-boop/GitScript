@@ -67,39 +67,68 @@ else
         if [ -z "$SRC_PART" ] || [ "$SRC_PART" = "--" ]; then
             SRC_PART="HEAD"
             SRC_TYPE="HEAD"
-            SRC_COLOR="red"
+            SRC_COLOR="Red"
             if [ "$1" = "--" ]; then FILE_PART="$2"; fi
+        elif git show-ref --verify --quiet "refs/heads/$SRC_PART"; then
+            SRC_TYPE="Branch"
+            SRC_COLOR="Magenta"
         elif [[ "$SRC_PART" =~ ^[0-9a-f]{7,40}$ ]]; then
-            SRC_TYPE="ID"
-            SRC_COLOR="yellow"
+            SRC_TYPE="Commit-ID"
+            SRC_COLOR="Yellow"
         elif [ "$SRC_PART" = "HEAD" ] || [[ "$SRC_PART" == HEAD* ]]; then
             SRC_TYPE="HEAD"
-            SRC_COLOR="red"
+            SRC_COLOR="Red"
         else
-            SRC_TYPE="Branch"
-            SRC_COLOR="green"
+            powershell -Command "Write-Host 'FEHLER: ' -ForegroundColor Red -NoNewline; Write-Host 'Die Quelle (Branch/Commit) [' -NoNewline; Write-Host '$SRC_PART' -ForegroundColor Red -NoNewline; Write-Host '] existiert nicht im Repository!' -ForegroundColor White"
+            git br
+            exit 1
         fi
 
         # Wenn der Pfad ein Punkt ist, wird das Wort "alle" genutzt, sonst der Dateiname
         if [ "$FILE_PART" = "." ] || [ -z "$FILE_PART" ]; then
+            IS_ALL_FILES=true
             DISPLAY_FILE="alle"
         else
+            IS_ALL_FILES=false
             DISPLAY_FILE="$FILE_PART"
         fi
 
-        # ZEILE 1: Typ bleibt fest Magenta, der Inhalt bekommt die dynamische Wunschfarbe (Grün, Gelb oder Rot)
-        powershell -Command "Write-Host '(Quelle) ' -NoNewline; Write-Host '$SRC_TYPE' -ForegroundColor magenta -NoNewline; Write-Host '[' -NoNewline; Write-Host '$SRC_PART' -ForegroundColor $SRC_COLOR -NoNewline; Write-Host '] Datei[' -NoNewline; Write-Host '$DISPLAY_FILE' -ForegroundColor Yellow -NoNewline; Write-Host ']'"
-        
-        # ZEILE 2: Nur das Wort WARNUNG in Rot, der Rest in Weiß
-        powershell -Command "Write-Host 'WARNUNG: ' -ForegroundColor Red -NoNewline; Write-Host 'Sie sind im Begriff, lokale Dateien/Ordner zu ÜBERSCHREIBEN!' -ForegroundColor White"
-        
-        # ZEILE 3: Die Abfrage
-        read -p "Möchten Sie die betroffenen lokalen Daten wirklich überschreiben? (j/n): " CONFIRM
-        CONFIRM=$(echo "$CONFIRM" | tr -d '\r')
+        # Existenzprüfung der Datei in der Quelle (außer bei "alle")
+        if [ "$IS_ALL_FILES" = false ]; then
+            git cat-file -e "${SRC_PART}:${FILE_PART}" >/dev/null 2>&1
+            if [ $? -ne 0 ]; then
+                powershell -Command "Write-Host 'FEHLER: ' -ForegroundColor Red -NoNewline; Write-Host 'Die Datei [' -NoNewline; Write-Host '$FILE_PART' -ForegroundColor Yellow -NoNewline; Write-Host '] existiert nicht in $SRC_TYPE [' -NoNewline; Write-Host '$SRC_PART' -ForegroundColor $SRC_COLOR -NoNewline; Write-Host ']!' -ForegroundColor White"
+                exit 1
+            fi
+        fi
 
-        if [[ ! "$CONFIRM" =~ ^[jJ] ]]; then
-            powershell -Command "Write-Host 'Vorgang abgebrochen. Es wurde keine Datei verändert.' -ForegroundColor Cyan"
-            exit 0
+        # ZEILE 1: Typ bleibt fest Magenta, der Inhalt bekommt die dynamische Wunschfarbe (Grün, Gelb oder Rot)
+        powershell -Command "Write-Host '(Quelle) ' -NoNewline; Write-Host '$SRC_TYPE' -ForegroundColor $SRC_COLOR -NoNewline; Write-Host ' [' -NoNewline; Write-Host '$SRC_PART' -ForegroundColor White -NoNewline; Write-Host '] Datei [' -NoNewline; Write-Host '$DISPLAY_FILE' -ForegroundColor Yellow -NoNewline; Write-Host ']'"
+        
+        # Prüfung ob die Datei lokal existiert, um unnötige Warnungen zu vermeiden
+        SHOW_WARNING=false
+        if [ "$IS_ALL_FILES" = true ]; then
+            SHOW_WARNING=true
+        else
+            if [ -f "$FILE_PART" ] || [ -d "$FILE_PART" ]; then
+                SHOW_WARNING=true
+            fi
+        fi
+
+        if [ "$SHOW_WARNING" = true ]; then
+            # ZEILE 2: Nur das Wort WARNUNG in Rot, der Rest in Weiß
+            powershell -Command "Write-Host 'WARNUNG: ' -ForegroundColor Red -NoNewline; Write-Host 'Sie sind im Begriff, lokale Dateien/Ordner zu ÜBERSCHREIBEN!' -ForegroundColor White"
+            
+            # ZEILE 3: Die Abfrage
+            read -p "Möchten Sie die betroffenen lokalen Daten wirklich überschreiben? (j/n): " CONFIRM
+            CONFIRM=$(echo "$CONFIRM" | tr -d '\r')
+
+            if [[ ! "$CONFIRM" =~ ^[jJ] ]]; then
+                powershell -Command "Write-Host 'Vorgang abgebrochen. Es wurde keine Datei verändert.' -ForegroundColor Cyan"
+                exit 0
+            fi
+        else
+            powershell -Command "Write-Host 'HINWEIS: Datei existiert lokal nicht. Wird neu erstellt.' -ForegroundColor Cyan"
         fi
     else
         # 2. STANDARD-PRÜFUNG: Normaler Branch-Wechsel ohne Datei-Pfadangabe
