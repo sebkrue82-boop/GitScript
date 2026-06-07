@@ -11,6 +11,16 @@
 CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir)
 
 
+# Globale Zuweisungen für Editoren-Programme (Windows 10 Standard-Pfade)
+export NOTEPAD_BIN="notepad.exe"
+export VSCODE_BIN="$LOCALAPPDATA/Programs/Microsoft VS Code/Code.exe"
+
+# Fallback-Schutz: Falls VS Code an einem untypischen Ort installiert ist
+if [ ! -f "$VSCODE_BIN" ]; then
+    export VSCODE_BIN="code"
+fi
+
+
 # ANDOCK-LOGIK: Übersetzt Windows-Pfadvariablen in Bash-Pfade (falls nötig)
 if [ -n "$CENTRAL_SCRIPT_DIR" ]; then
     CENTRAL_SCRIPT_DIR=$(cygpath -u "$CENTRAL_SCRIPT_DIR")
@@ -19,6 +29,7 @@ fi
 if [ -n "$VSCODE_BIN" ] && [[ "$VSCODE_BIN" == *":"* || "$VSCODE_BIN" == *"\\"* ]]; then
     VSCODE_BIN=$(cygpath -u "$VSCODE_BIN")
 fi
+
 
 # Native Bash-Farben für Windows Git Bash
 CYAN='\033[0;36m'
@@ -46,28 +57,39 @@ draw_multicolumn_table() {
     echo "--------------------------------------------------------------------------------------------------------------------------------------------"
 
     # Neues, dynamisches Zeilen-Layout für unendlich viele Dateien
+    # Neues, absolut synchrones Zeilen-Layout mit festen Spaltenbreiten
     for ((i=0; i<total_files; i+=2)); do
-        # Linke Spalte (Gerader Index: 0, 2, 4...)
+        # 1. LINKE SEITE VORBEREITEN
         nr_l=$((i + 1))
         name_l="${FILE_NAMES[$i]}"
         memo_l="${FILE_MEMOS[$i]}"
         if [ "$name_l" = ".gitconfig" ]; then name_l="[.gitconfig]"; fi
-        entry_l=$(printf "[${BOLD}%2d${NC}] %-25s   %-35s" "$nr_l" "$name_l" "$memo_l")
 
-        # Rechte Spalte (Ungerader Index: 1, 3, 5...)
+        # 2. RECHTE SEITE VORBEREITEN
         idx_r=$((i + 1))
-        entry_r=""
+        nr_r=""
+        name_r=""
+        memo_r=""
+        
         if [ $idx_r -lt $total_files ]; then
             nr_r=$((idx_r + 1))
             name_r="${FILE_NAMES[$idx_r]}"
             memo_r="${FILE_MEMOS[$idx_r]}"
             if [ "$name_r" = ".gitconfig" ]; then name_r="[.gitconfig]"; fi
-            entry_r=$(printf "[${BOLD}%2d${NC}] %-25s   %-35s" "$nr_r" "$name_r" "$memo_r")
         fi
 
-        # Ausgabe der zwei Spalten rein getrennt durch den zentralen Doppelbalken
-        printf "%s  ||  %s\n" "$entry_l" "$entry_r"
+        # 3. DIE EXAKTE AUSGABE (Garantiert immer gerade, egal wie lang der Name ist)
+        # Aufbau: [Nr] Name_L (32 Zeichen) Memo_L (45 Zeichen) || [Nr] Name_R (32 Zeichen) Memo_R (verbleibend)
+        if [ -n "$name_r" ]; then
+            printf "[${BOLD}%2d${NC}] %-32s %-45s || [${BOLD}%2d${NC}] %-32s %s\n" \
+                "$nr_l" "$name_l" "$memo_l" "$nr_r" "$name_r" "$memo_r"
+        else
+            # Einzeiliges Zeilenende falls die Gesamtanzahl ungerade ist (wie bei deiner 21)
+            printf "[${BOLD}%2d${NC}] %-32s %-45s ||\n" \
+                "$nr_l" "$name_l" "$memo_l"
+        fi
     done
+
 
     echo "--------------------------------------------------------------------------------------------------------------------------------------------"
     # Deine exakt gemerkten Systemoptionen und Formatierungen am Ende
@@ -168,6 +190,16 @@ while true; do
             FILE_PATHS+=("$file")
         done < <(find "$CENTRAL_SCRIPT_DIR/sh" -maxdepth 1 -type f -name "*.sh" -print0 | sort -z)
     fi
+
+    # 3. Vorlagenordner (git-temp/) einlesen (Erfasst txt- und sh-Dateien)
+    if [ -d "$CENTRAL_SCRIPT_DIR/git-temp" ]; then
+        while IFS= read -r -d '' file; do
+            [ -z "$file" ] && continue
+            FILE_NAMES+=("git-temp/$(basename "$file")")
+            FILE_PATHS+=("$file")
+        done < <(find "$CENTRAL_SCRIPT_DIR/git-temp" -maxdepth 1 -type f \( -name "*.txt" -o -name "*.sh" -o -name ".*" \) -print0 | sort -z)
+    fi
+
 
     total_files=${#FILE_NAMES[@]}
     opt_all=$((total_files + 1))

@@ -8,7 +8,7 @@
 
 # Setzt das zentrale Skript-Verzeichnis aus der globalen Git-Konfiguration
 CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir)
-
+git
 
 # Alle lokalen Branches in ein Array einlesen
 mapfile -t BRANCHES < <(git branch --format='%(refname:short)')

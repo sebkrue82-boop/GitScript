@@ -21,11 +21,14 @@
 
 [alias]
 
-	# Initialisiert das Repo und holt die Master-gitignore über die Zentraldatei
-	neu = "!f() { DIR=$(git config --global export.scriptdir); bash \"$DIR/sh/git-sh-init.sh\" \"$@\"; }; f"
 
 	# Wechselt die aktive Konfigurationsdatei
 	go-con = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-config-sw.sh\"; }; f"
+
+
+	# Initialisiert das Repo und holt die Master-gitignore über die Zentraldatei
+	neu = "!f() { DIR=$(git config --global export.scriptdir); bash \"$DIR/sh/git-sh-init.sh\" \"$@\"; }; f"
+
 
 	# Prüft Workspace und führt git checkout aus (DIREKT IN DEN SH-ORDNER)
 	ch = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-checkout.sh\" \"$@\"; }; f"
