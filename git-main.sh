@@ -14,12 +14,18 @@ CMD="$1"
 shift
 
 print_status_header() {
+    # Prüft, ob wir uns überhaupt in einem gültigen Git-Repository befinden
+    if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+        return 0
+    fi
+
     local b=$(git branch --show-current)
     local i=$(git rev-parse --short HEAD 2>/dev/null)
     local c=$(git log -1 --pretty=format:%s 2>/dev/null)
     local d=$(git log -1 --format='%cd' --date=format:'%Y_%m_%d %H:%M:%S' 2>/dev/null)
     powershell -Command "Write-Host 'Branch = [' -NoNewline; Write-Host '$b' -ForegroundColor Magenta -NoNewline; Write-Host '] ID=[' -NoNewline; Write-Host '$i' -ForegroundColor Yellow -NoNewline; Write-Host '] Commit=[' -NoNewline; Write-Host '$c' -ForegroundColor Green -NoNewline; Write-Host \"]  $d\""
 }
+
 
 # Zentrale Prüfungsfunktion für ungesicherte Änderungen bei Direktaufrufen
 check_workspace_before_direct_action() {

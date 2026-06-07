@@ -29,12 +29,13 @@
 # ======================================================================
 
 
-
-### Batch ###
+### Linux / Bash-Skripte ###
 # BatchFiles
 *.bat
 *.cmd
 *.btm
+# Linux-Skripte
+#*.sh
 
 ### Git ###
 *.orig
