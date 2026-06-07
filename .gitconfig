@@ -18,6 +18,11 @@
 
 
 [alias]
+
+	# Initialisiert Repo und kopiert die Master-gitignore (mit Zeitstempel-Backup falls vorhanden)
+	neu = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; git init; if [ -f .gitignore ]; then ZEIT=$(date +%Y%m%d-%H%M%S); mv .gitignore \"[${ZEIT}] [gitignore].txt\" && powershell -Command \"Write-Host '📦 Bestehende .gitignore gesichert als: ' -ForegroundColor Yellow -NoNewline; Write-Host '[${ZEIT}] [gitignore].txt' -ForegroundColor White\"; fi; cp \"$CENTRAL_SCRIPT_DIR/git-temp/gitignore.txt\" ./.gitignore && powershell -Command \"Write-Host '✔ [.gitignore-Vorlage] ' -ForegroundColor Green -NoNewline; Write-Host 'erfolgreich reinkopiert!' -ForegroundColor White\"; }; f"
+
+
 	# Wechselt die aktive Konfigurationsdatei
 	go-con = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-config-sw.sh\"; }; f"
 
