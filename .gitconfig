@@ -16,86 +16,88 @@
 [init]
 	defaultBranch = main
 
+[export]
+	scriptdir = "C:/Users/Sebastian/git-script"
 
 [alias]
 
 	# Initialisiert das Repo und holt die Master-gitignore über die Zentraldatei
-	neu = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; export CENTRAL_SCRIPT_DIR; bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-init.sh\" \"$@\"; }; f"
+	neu = "!f() { DIR=$(git config --global export.scriptdir); bash \"$DIR/sh/git-sh-init.sh\" \"$@\"; }; f"
 
 	# Wechselt die aktive Konfigurationsdatei
-	go-con = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-config-sw.sh\"; }; f"
+	go-con = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-config-sw.sh\"; }; f"
 
 	# Prüft Workspace und führt git checkout aus (DIREKT IN DEN SH-ORDNER)
-	ch = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-checkout.sh\" \"$@\"; }; f"
+	ch = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-checkout.sh\" \"$@\"; }; f"
 
 
 	# Prüft Workspace und führt git switch aus
-	sw = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; export CENTRAL_SCRIPT_DIR; if [ $# -gt 0 ] && [ \"$1\" != \"-\" ] && [[ ! \"$1\" =~ ^- ]] && [ -n \"$(git status --porcelain 2>/dev/null | grep -v 'null')\" ]; then powershell -Command \"Write-Host 'WARNUNG: ' -ForegroundColor Red -NoNewline; Write-Host -ForegroundColor White 'Sie haben ungesicherte Änderungen im Workspace!'\"; echo \"1) Ja (Trotzdem wechseln)\"; echo \"2) Nein, nicht wechseln und Status anzeigen\"; powershell -Command \"Write-Host '3) Abbrechen' -ForegroundColor Red\"; read -p \"Auswahl (1-3): \" SO; if [ \"$SO\" = \"1\" ] ; then git switch -f \"$@\"; elif [ \"$SO\" = \"2\" ]; then git status; else powershell -Command \"Write-Host 'Wechsel abgebrochen.' -ForegroundColor Cyan\"; bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-branch.sh\"; fi; else bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-switch.sh\" \"$@\"; fi; }; f"
+	sw = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); export CENTRAL_SCRIPT_DIR; if [ $# -gt 0 ] && [ \"$1\" != \"-\" ] && [[ ! \"$1\" =~ ^- ]] && [ -n \"$(git status --porcelain 2>/dev/null | grep -v 'null')\" ]; then powershell -Command \"Write-Host 'WARNUNG: ' -ForegroundColor Red -NoNewline; Write-Host -ForegroundColor White 'Sie haben ungesicherte Änderungen im Workspace!'\"; echo \"1) Ja (Trotzdem wechseln)\"; echo \"2) Nein, nicht wechseln und Status anzeigen\"; powershell -Command \"Write-Host '3) Abbrechen' -ForegroundColor Red\"; read -p \"Auswahl (1-3): \" SO; if [ \"$SO\" = \"1\" ] ; then git switch -f \"$@\"; elif [ \"$SO\" = \"2\" ]; then git status; else powershell -Command \"Write-Host 'Wechsel abgebrochen.' -ForegroundColor Cyan\"; bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-branch.sh\"; fi; else bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-switch.sh\" \"$@\"; fi; }; f"
 
 
 	# Führt Aktionen für git branch aus (JETZT MIT EXAKTER PFAD-ÜGABE)
-	br = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; export CENTRAL_SCRIPT_DIR; bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-branch.sh\" \"$@\"; }; f"
+	br = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); export CENTRAL_SCRIPT_DIR; bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-branch.sh\" \"$@\"; }; f"
 
 	# Führt git status aus
 #	st = "!powershell -Command \"Write-Host '[' -NoNewline; Write-Host 'git status' -ForegroundColor Cyan -NoNewline; Write-Host ' ausgeführt]'\" && powershell -Command \"\\$b = (git branch --show-current); \\$i = (git rev-parse --short HEAD); \\$c = (git log -1 --pretty=format:%s); \\$d = (git log -1 --format='%cd' --date=format:'%Y_%m_%d %H:%M:%S'); Write-Host 'Branch = [' -NoNewline; Write-Host \\$b -ForegroundColor Magenta -NoNewline; Write-Host '] ID=[' -NoNewline; Write-Host \\$i -ForegroundColor Yellow -NoNewline; Write-Host '] Commit=[' -NoNewline; Write-Host \\$c -ForegroundColor Green -NoNewline; Write-Host \"]  \\$d\";\" && git status"
-	st = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" st \"$@\"; }; f"
+	st = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" st \"$@\"; }; f"
 	
 	# Führt git commit aus
-	cm = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" cm \"$@\"; }; f"
+	cm = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" cm \"$@\"; }; f"
 
 	# Führt git commit --amend aus
-#	amend = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" amend \"$@\"; }; f"
-	amend = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; export CENTRAL_SCRIPT_DIR; bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-amend.sh\" \"$@\"; }; f"
+#	amend = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" amend \"$@\"; }; f"
+	amend = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); export CENTRAL_SCRIPT_DIR; bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-amend.sh\" \"$@\"; }; f"
 
 
 	# Zeigt den aktuellen Branch an
-	BrCo = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" BrCo; }; f"
+	BrCo = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" BrCo; }; f"
 
 	# Führt einen soft reset auf HEAD~1 aus
-	back = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" back; }; f"
+	back = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); bash \"$CENTRAL_SCRIPT_DIR/git-main.sh\" back; }; f"
 
 #######################################################################################
 #            ab hier main2.sh
 #######################################################################################
 
 	# Führt einen hard reset aus
-	hard = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" hard; }; f"
+	hard = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" hard; }; f"
 
 	# Zeigt den letzten Commit an
-	last = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" last \"$@\"; }; f"
+	last = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" last \"$@\"; }; f"
 
 	# Fügt alle Änderungen hinzu und ruft git st auf
-	aa = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" aa; }; f"
+	aa = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" aa; }; f"
 
 	# Fügt Änderungen hinzu, committet und ruft git ls -8 auf
-	acm = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" acm \"$@\"; }; f"
+	acm = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" acm \"$@\"; }; f"
 
 	# Fügt alle Änderungen/Löschungen hinzu und aktualisiert den letzten Commit ohne Textänderung
-	cm-ned = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" cm-ned; }; f"
+	cm-ned = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" cm-ned; }; f"
 
 	# Zeigt ein detailliertes, farbiges Log an (akzeptiert Parameter z.B. git lg -8)
-	lg = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" lg \"$@\"; }; f"
+	lg = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" lg \"$@\"; }; f"
 
 	# Zeigt ein formariertes Log mit Baumstruktur an (akzeptiert Parameter z.B. git ls -8)
-	ls = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" ls \"$@\"; }; f"
+	ls = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" ls \"$@\"; }; f"
 
 	# Zeigt ein einzeiliges Log an (akzeptiert Parameter z.B. git lo -8)
-	lo = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" lo \"$@\"; }; f"
+	lo = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" lo \"$@\"; }; f"
 
 	# Löscht lokal entfernte Remote-Branches
-	gone = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" gone; }; f"
+	gone = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" gone; }; f"
 
 	# Zeigt Branches nach Änderungsdatum sortiert an
-	b = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" b; }; f"
+	b = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" b; }; f"
 
 	# Startet die Alias-Listen-Übersicht
-	alias = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" alias; }; f"
+	alias = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); bash \"$CENTRAL_SCRIPT_DIR/git-main2.sh\" alias; }; f"
 
 	# Öffnet alle externen Skripte wahlweise im Notepad oder in VS Code
-	ed = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-edit.sh\"; }; f"
+	ed = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-edit.sh\"; }; f"
 
 	# Startet ein interaktives Merge-Menü und fängt Konflikte ab
-	me = "!f() { source ./git-env.sh 2>/dev/null || source ../git-env.sh 2>/dev/null || source ~/git-script/git-env.sh; export CENTRAL_SCRIPT_DIR; bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-merge.sh\" \"$@\"; }; f"
+	me = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); export CENTRAL_SCRIPT_DIR; bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-merge.sh\" \"$@\"; }; f"
 
 	# Zeigt die Dateistruktur des aktuellen Repositories als Liste an
 	DataTree = "!git ls-tree --name-only"

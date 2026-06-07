@@ -1,0 +1,103 @@
+# ======================================================================
+#                   SPICKZETTEL: .GITIGNORE SYNTAX
+# ======================================================================
+#  #  (Raute)        = Kommentar oder deaktivierte Regel
+#  /  (Slash rechts) = Ordner-Indikator (Git nutzt IMMER /, nie \)
+#  *  (Ein Stern)    = Platzhalter für Text (z.B. *.txt = alle Textdateien)
+#  ** (Doppelstern)  = Alles in diesem Ordner (inkl. aller Unterordner)
+#  !  (Ausrufungsz.) = Ausnahme (Diese Datei NICHT ignorieren)
+#  [] (Eckige Klamm.)= Findet ein Zeichen aus der Auswahl (z.B. [Dd]esktop)
+# 
+# ----------------------------------------------------------------------
+# ANWENDUNGS-BEISPIELE:
+# ----------------------------------------------------------------------
+#  geheim.txt        -> Ignoriert genau diese Datei im gesamten Projekt
+#  /logs/            -> Ignoriert den Ordner "logs" und alles darin
+#  *.log             -> Ignoriert alle Dateien mit der Endung .log
+#  [Dd]atei.txt      -> Ignoriert "Datei.txt" und "datei.txt"
+# 
+# ----------------------------------------------------------------------
+# DAS EVA-PRINZIP (Reihenfolge von oben nach unten):
+# ----------------------------------------------------------------------
+#  *.txt             -> Schritt 1: Sperre alle Textdateien aus
+#  !wichtig.txt      -> Schritt 2: Erlaube diese eine Datei trotzdem
+# 
+#  ACHTUNG BEI ORDNERN:
+#  /ordner/          -> Blockiert Ordner komplett (Ausnahmen unmöglich!)
+#  /ordner/**        -> Blockiert den Inhalt (Ausnahmen funktionieren!)
+#  !/ordner/solo.txt -> ... diese Datei wird jetzt korrekt erlaubt
+# ======================================================================
+
+
+
+### Batch ###
+# BatchFiles
+*.bat
+*.cmd
+*.btm
+
+### Git ###
+*.orig
+
+# Created by git when using merge tools for conflicts
+*.BACKUP.*
+*.BASE.*
+*.LOCAL.*
+*.REMOTE.*
+*_BACKUP_*.txt
+*_BASE_*.txt
+*_LOCAL_*.txt
+*_REMOTE_*.txt
+
+### PowerShell ###
+# Exclude packaged modules
+*.zip
+
+# Exclude .NET assemblies from source
+*.dll
+
+### VisualStudioCode ###
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
+
+# Local History for Visual Studio Code
+.history/
+
+# Built Visual Studio Code Extensions
+*.vsix
+
+### VisualStudioCode Patch ###
+# Ignore all local history of files
+.history
+.ionide
+
+### Windows ###
+# Windows thumbnail cache files
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+
+# Dump file
+*.stackdump
+
+# Folder config file
+[Dd]esktop.ini
+
+# Recycle Bin used on file shares
+$RECYCLE.BIN/
+
+# Windows Installer files
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+
+# Windows shortcuts
+*.lnk
+

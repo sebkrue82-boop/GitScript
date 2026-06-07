@@ -7,11 +7,8 @@
 # ==============================================================================
 
 
-# Findet die git-env.sh dynamisch im selben Ordner wie dieses Skript
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
-if [ -f "$SCRIPT_DIR/git-env.sh" ]; then
-    source "$SCRIPT_DIR/git-env.sh"
-fi
+# Liest den Pfad direkt aus der globalen Git-Variable (macht git-env.sh überflüssig)
+CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir)
 
 CMD="$1"
 shift
