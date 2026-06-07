@@ -6,14 +6,12 @@
 # Status:      Freie Software / Ohne Lizenzbeschränkung
 # ==============================================================================
 
-# Findet die git-env.sh dynamisch aus dem Unterordner heraus
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
-if [ -f "$SCRIPT_DIR/../git-env.sh" ]; then
-    source "$SCRIPT_DIR/../git-env.sh"
-fi
+# Setzt das zentrale Skript-Verzeichnis aus der globalen Git-Konfiguration
+CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir)
 
-# 1. SCHRITT: Master-Pfad sicher definieren
+# Master-Pfad sicher definieren
 MASTER_FILE="$CENTRAL_SCRIPT_DIR/git-temp/gitignore.txt"
+
 
 # [TEST-ANZEIGE]: Zeigt den gesuchten Pfad im Terminal an. 
 # (Du kannst die folgende Zeile später einfach mit # auskommentieren)

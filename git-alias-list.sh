@@ -6,11 +6,9 @@
 # Status:      Freie Software / Ohne Lizenzbeschränkung
 # ==============================================================================
 
-# Findet die git-env.sh dynamisch im selben Ordner wie dieses Skript
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
-if [ -f "$SCRIPT_DIR/git-env.sh" ]; then
-    source "$SCRIPT_DIR/git-env.sh"
-fi
+# Setzt das zentrale Skript-Verzeichnis aus der globalen Git-Konfiguration
+CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir)
+
 
 # Vorab-Aktion in Cyan ausgeben
 powershell -Command "Write-Host '[git log ausgeführt]' -ForegroundColor Cyan"

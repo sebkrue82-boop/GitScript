@@ -7,7 +7,7 @@
 # ==============================================================================
 
 
-# Liest den Pfad direkt aus der globalen Git-Variable (macht git-env.sh überflüssig)
+# Setzt das zentrale Skript-Verzeichnis aus der globalen Git-Konfiguration
 CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir)
 
 CMD="$1"

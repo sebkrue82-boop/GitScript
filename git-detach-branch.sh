@@ -7,11 +7,9 @@
 # ==============================================================================
 
 
-# Findet die git-env.sh dynamisch im selben Ordner wie dieses Skript
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
-if [ -f "$SCRIPT_DIR/git-env.sh" ]; then
-    source "$SCRIPT_DIR/git-env.sh"
-fi
+# Setzt das zentrale Skript-Verzeichnis aus der globalen Git-Konfiguration
+CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir)
+
 
 DELETE_FLAG="${1:- -d}"
 CURRENT_BR=$(git branch --show-current)

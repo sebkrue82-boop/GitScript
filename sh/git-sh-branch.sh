@@ -6,11 +6,9 @@
 # Status:      Freie Software / Ohne Lizenzbeschränkung
 # ==============================================================================
 
-# Lädt die globalen Variablen und Pfade
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
-if [ -f "$SCRIPT_DIR/git-env.sh" ]; then
-    source "$SCRIPT_DIR/git-env.sh"
-fi
+# Setzt das zentrale Skript-Verzeichnis aus der globalen Git-Konfiguration
+CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir)
+
 
 # 1. FALL: REINES "git br" (keine Parameter übergeben)
 if [ -z "$1" ]; then

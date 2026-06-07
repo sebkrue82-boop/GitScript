@@ -7,11 +7,9 @@
 # ==============================================================================
 
 
-# Lädt alle zentralen Pfade und Systemvariablen (inklusive VSCODE_BIN) aus der globalen git-env.sh
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
-if [ -f "$SCRIPT_DIR/git-env.sh" ]; then
-    source "$SCRIPT_DIR/git-env.sh"
-fi
+# Setzt das zentrale Skript-Verzeichnis aus der globalen Git-Konfiguration
+CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir)
+
 
 # ERWARTE VARIABLE: Liest das übergebene Argument aus (z. B. "test" aus "git me test")
 PROVIDED_ARG="$1"

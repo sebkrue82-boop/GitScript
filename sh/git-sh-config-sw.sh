@@ -7,11 +7,9 @@
 # ==============================================================================
 
 
-# Findet die git-env.sh dynamisch im selben Ordner wie dieses Skript
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
-if [ -f "$SCRIPT_DIR/git-env.sh" ]; then
-    source "$SCRIPT_DIR/git-env.sh"
-fi
+# Setzt das zentrale Skript-Verzeichnis aus der globalen Git-Konfiguration
+CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir)
+
 
 # Variablen aus der aktuellen Git-Konfiguration auslesen
 V=$(git config --global configversion.active)
@@ -35,30 +33,30 @@ if [ "$OPT" = "1" ]; then
         powershell -Command "Write-Host 'STANDARD ist bereits aktiv. Keine Aktion nötig.' -ForegroundColor Yellow"
     else
         # Profile unter Verwendung der zentralen Variable kopieren
-        cp ~/.gitconfig "$CENTRAL_SCRIPT_DIR/.gitconfig_perf"
-        sed -i 's/\r$//; s/$/\r/' "$CENTRAL_SCRIPT_DIR/.gitconfig_perf"
+        cp ~/.gitconfig "$CENTRAL_SCRIPT_DIR/git-temp/.gitconfig_perf"
+        sed -i 's/\r$//; s/$/\r/' "$CENTRAL_SCRIPT_DIR/git-temp/.gitconfig_perf"
         
-        cp "$CENTRAL_SCRIPT_DIR/.gitconfig_standard" ~/.gitconfig
+        cp "$CENTRAL_SCRIPT_DIR/git-temp/.gitconfig_standard" ~/.gitconfig
         sed -i 's/\r$//; s/$/\r/' ~/.gitconfig
         
         # Setzt die globale Brücken-Variable für die neue Konfiguration neu
         git config --global export.scriptdir "$CENTRAL_SCRIPT_DIR"
-        powershell -Command "Write-Host '[STANDARD]' -ForegroundColor Yellow -NoNewline; Write-Host ' -> Werte in git-script/.gitconfig_perf gesichert & gewechselt' -ForegroundColor White"
+        powershell -Command "Write-Host '[STANDARD]' -ForegroundColor Yellow -NoNewline; Write-Host ' -> Werte in git-script/git-temp/.gitconfig_perf gesichert & gewechselt' -ForegroundColor White"
     fi
 elif [ "$OPT" = "2" ]; then
     if [ "$V" = "PERFORMANCE" ]; then
         powershell -Command "Write-Host 'PERFORMANCE ist bereits active. Keine Aktion nötig.' -ForegroundColor Green"
     else
         # Profile unter Verwendung der zentralen Variable kopieren
-        cp ~/.gitconfig "$CENTRAL_SCRIPT_DIR/.gitconfig_standard"
-        sed -i 's/\r$//; s/$/\r/' "$CENTRAL_SCRIPT_DIR/.gitconfig_standard"
+        cp ~/.gitconfig "$CENTRAL_SCRIPT_DIR/git-temp/.gitconfig_standard"
+        sed -i 's/\r$//; s/$/\r/' "$CENTRAL_SCRIPT_DIR/git-temp/.gitconfig_standard"
         
-        cp "$CENTRAL_SCRIPT_DIR/.gitconfig_perf" ~/.gitconfig
+        cp "$CENTRAL_SCRIPT_DIR/git-temp/.gitconfig_perf" ~/.gitconfig
         sed -i 's/\r$//; s/$/\r/' ~/.gitconfig
         
         # Setzt die globale Brücken-Variable für die neue Konfiguration neu
         git config --global export.scriptdir "$CENTRAL_SCRIPT_DIR"
-        powershell -Command "Write-Host '[PERFORMANCE]' -ForegroundColor Green -NoNewline; Write-Host ' -> Werte in git-script/.gitconfig_standard gesichert & gewechselt' -ForegroundColor White"
+        powershell -Command "Write-Host '[PERFORMANCE]' -ForegroundColor Green -NoNewline; Write-Host ' -> Werte in git-script/git-temp/.gitconfig_standard gesichert & gewechselt' -ForegroundColor White"
     fi
 elif [ "$OPT" = "3" ]; then
     powershell -Command "Write-Host 'Abgebrochen. Nichts verändert.' -ForegroundColor Cyan"

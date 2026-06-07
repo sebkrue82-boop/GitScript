@@ -7,11 +7,9 @@
 # ==============================================================================
 
 
-# Findet die git-env.sh dynamisch aus dem Unterordner heraus
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
-if [ -f "$SCRIPT_DIR/../git-env.sh" ]; then
-    source "$SCRIPT_DIR/../git-env.sh"
-fi
+# Setzt das zentrale Skript-Verzeichnis aus der globalen Git-Konfiguration
+CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir)
+
 
 # 1. SCHRITT: Prüfen, ob der eingegebene Branch existiert (dynamisches "-" wird ignoriert)
 if [ -n "$1" ] && [ "$1" != "-" ] && [[ ! "$1" =~ ^- ]] && ! git rev-parse --verify "$1" >/dev/null 2>&1; then

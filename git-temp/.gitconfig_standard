@@ -17,8 +17,8 @@
 	defaultBranch = main
 
 [alias]
-	# Holt sich den Pfad live aus der globalen Git-Konfiguration
-	go-con = "!f() { . $(git config --global export.scriptdir)/git-env.sh && bash $CENTRAL_SCRIPT_DIR/sh/git-sh-config-sw.sh; }; f"
+	# Wechselt die aktive Konfigurationsdatei
+	go-con = "!f() { CENTRAL_SCRIPT_DIR=$(git config --global export.scriptdir); bash \"$CENTRAL_SCRIPT_DIR/sh/git-sh-config-sw.sh\"; }; f"
 
 [export]
-	scriptdir = C:\\Users\\Sebastian/git-script
+	scriptdir = C:/Users/Sebastian/git-script
